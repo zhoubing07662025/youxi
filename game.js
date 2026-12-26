@@ -255,6 +255,11 @@
     dom.soundLabel.textContent = soundEnabled ? "音效 开" : "音效 关";
   }
 
+  function emitGameEvent(name, detail) {
+    if (typeof window.dispatchEvent !== "function" || typeof CustomEvent !== "function") return;
+    window.dispatchEvent(new CustomEvent(name, { detail }));
+  }
+
   function ensureAudio() {
     if (!soundEnabled) return null;
     const AudioCtor = window.AudioContext || window.webkitAudioContext;
@@ -501,6 +506,7 @@
     dom.liveStatus.textContent = "第 1 关开始，目标 280 金币。";
     playSound("ui");
     updateUi();
+    emitGameEvent("goldrush:game-start", { level: 1 });
   }
 
   function startNextLevel() {
@@ -712,6 +718,16 @@
     if (object.type === "diamond") runStats.diamonds += 1;
     if (object.type === "tnt") runStats.tnt += 1;
 
+    emitGameEvent("goldrush:item-collected", {
+      type: object.type,
+      value: object.value,
+      weight: object.weight,
+      level,
+      levelScore,
+      totalScore,
+      runStats: { ...runStats },
+    });
+
     const hook = getHookPosition();
     const spec = OBJECT_TYPES[object.type];
     const colorsByType = {
@@ -768,7 +784,19 @@
 
   function finishLevel() {
     rope.caught = null;
-    if (levelScore >= target) {
+    const passed = levelScore >= target;
+    const final = passed && level >= LEVELS.length;
+    emitGameEvent("goldrush:level-finished", {
+      level,
+      levelScore,
+      target,
+      totalScore,
+      passed,
+      final,
+      runStats: { ...runStats },
+    });
+
+    if (passed) {
       if (level >= LEVELS.length) {
         mode = "win";
         playSound("win");
