@@ -3,10 +3,11 @@
 
   const canvas = document.getElementById("gameCanvas");
   const ctx = canvas.getContext("2d");
-  ctx.imageSmoothingEnabled = false;
+  ctx.imageSmoothingEnabled = true;
 
-  const W = canvas.width;
-  const H = canvas.height;
+  const W = 480;
+  const H = 270;
+  const RENDER_SCALE = canvas.width / W;
   const GROUND_Y = 101;
   const ANCHOR_X = 255;
   const ANCHOR_Y = 102;
@@ -18,6 +19,12 @@
   const EMPTY_RETRACT_SPEED = 238;
 
   const dom = {
+    homeScreen: document.getElementById("homeScreen"),
+    gameScreen: document.getElementById("gameScreen"),
+    homeStartButton: document.getElementById("homeStartButton"),
+    homeLearnButton: document.getElementById("homeLearnButton"),
+    homeHowTo: document.getElementById("homeHowTo"),
+    homeButton: document.getElementById("homeButton"),
     levelValue: document.getElementById("levelValue"),
     levelScore: document.getElementById("levelScore"),
     targetScore: document.getElementById("targetScore"),
@@ -93,111 +100,6 @@
     tnt: { sprite: "tnt", scale: 1, radius: 9, value: 160, weight: 1.12, name: "炸药" },
   };
 
-  const SPRITES = {
-    gold: {
-      palette: { a: "#8c4a0d", b: "#f4ae20", c: "#ffe36a", d: "#cf7815" },
-      rows: [
-        "..aaaaaa..",
-        ".abbbbbba.",
-        "abccbbbbda",
-        "abccbbbbda",
-        "abbbbbbdda",
-        "adbbbbddda",
-        "addddddda.",
-        ".aaaaaaa..",
-      ],
-    },
-    diamond: {
-      palette: { a: "#155a76", b: "#4bd4e8", c: "#d7fbff", d: "#2599ba", w: "#ffffff" },
-      rows: [
-        "....aa....",
-        "...awba...",
-        "..abccba..",
-        ".abcwdcba.",
-        "abcddddcba",
-        ".abcddcba.",
-        "..abcdca..",
-        "...adca...",
-        "....aa....",
-      ],
-    },
-    rock: {
-      palette: { a: "#293740", b: "#65757d", c: "#9baab0", d: "#485960" },
-      rows: [
-        "...aaaaaa...",
-        "..abbbbbba..",
-        ".abcbabbdba.",
-        "abcbbabddbda",
-        "abbabbbdddda",
-        "adbbabddddda",
-        "addbdddddda.",
-        ".adddddddda.",
-        "..aaaaaaaa..",
-      ],
-    },
-    bone: {
-      palette: { a: "#515b60", b: "#f4f0df", c: "#ffffff", d: "#cfcaba" },
-      rows: [
-        "..aaa.....aaa..",
-        ".abbba...abbba.",
-        "abbbbbbbbbbbbba",
-        "abbbcbbbbbcbbba",
-        "abbbbbbbbbbbbba",
-        ".abbba...abbba.",
-        "..aaa.....aaa..",
-      ],
-    },
-    bag: {
-      palette: { a: "#412a32", b: "#a65072", c: "#f1c247", d: "#74354f", e: "#d17a96" },
-      rows: [
-        "....aa......",
-        "...aeea.....",
-        "..aaeeaa....",
-        ".abbbbbbba..",
-        "abbbbbbbbba.",
-        "abcebbbcbba.",
-        "abcebbbcbba.",
-        "abbbbcbbbba.",
-        "abbbbcbbbba.",
-        "abbbbcbbbba.",
-        "abbdbbbdbba.",
-        "addddddddda.",
-        ".aaaaaaaaa..",
-      ],
-    },
-    tnt: {
-      palette: { a: "#3a1e24", b: "#d9433e", c: "#ff7165", d: "#a72b34", w: "#fff2cf" },
-      rows: [
-        "......ab....",
-        ".....ab.....",
-        ".aaaaaaaaaa.",
-        "abbbbbbbbbca",
-        "abbwwwwwbbca",
-        "abbwbbbwbbca",
-        "abbwbbbwbbca",
-        "abbwbbbwbbca",
-        "abbwwwwwbbca",
-        "abbbbbbbbbca",
-        ".addddddddda",
-        "..aaaaaaaa..",
-      ],
-    },
-  };
-
-  const SKY_BANDS = [
-    "#06101f",
-    "#091729",
-    "#0c1e34",
-    "#10263e",
-    "#142e47",
-    "#193650",
-    "#1e3e57",
-    "#24465d",
-    "#2b4e63",
-    "#325669",
-    "#385d6e",
-  ];
-
   const clouds = [
     { x: 30, y: 23, unit: 2, speed: 3.2 },
     { x: 148, y: 12, unit: 2, speed: 2.1 },
@@ -206,23 +108,8 @@
     { x: 520, y: 43, unit: 2, speed: 3.5 },
   ];
 
-  const starRandom = mulberry32(0x57a75);
-  const stars = Array.from({ length: 54 }, () => {
-    const x = 6 + Math.floor(starRandom() * (W - 12));
-    let y = 5 + Math.floor(starRandom() * 54);
-    if (x > 402 && x < 462 && y < 42) y = 48 + Math.floor(starRandom() * 10);
-    return {
-      x,
-      y,
-      size: starRandom() > 0.82 ? 2 : 1,
-      phase: starRandom() * TAU,
-      speed: 1.2 + starRandom() * 2.2,
-      color: starRandom() > 0.72 ? "#fff1bd" : "#cfe5ff",
-    };
-  });
-
-  let mode = "title";
-  let helpReturnMode = "title";
+  let mode = "home";
+  let helpReturnMode = "home";
   let level = 1;
   let target = LEVELS[0].target;
   let timeLeft = LEVELS[0].time;
@@ -270,7 +157,7 @@
       y: 108 + Math.floor(soilRandom() * (H - 112)),
       w: 2 + Math.floor(soilRandom() * 5),
       h: 1 + Math.floor(soilRandom() * 2),
-      color: light ? "rgba(226, 164, 106, 0.12)" : "rgba(2, 7, 13, 0.34)",
+      color: light ? "rgba(249, 225, 173, 0.24)" : "rgba(70, 42, 31, 0.22)",
     };
   });
 
@@ -509,14 +396,7 @@
     dom.secondaryButton.hidden = true;
     dom.overlayText.style.display = "";
 
-    if (kind === "title") {
-      dom.overlayEyebrow.textContent = "PIXEL GOLD RUSH";
-      dom.overlayTitle.textContent = "黄金矿工";
-      dom.overlayText.textContent = "看准钩爪摆动的角度，一钩挖出闪亮黄金。限时内达到本关目标分数即可过关。";
-      dom.primaryButton.textContent = "开始挖矿";
-      dom.overlayHint.textContent = "空格 / 点击画面放钩 · P 暂停 · M 音效";
-      setOverlayStats([]);
-    } else if (kind === "levelClear") {
+    if (kind === "levelClear") {
       dom.overlayEyebrow.textContent = `LEVEL ${String(level).padStart(2, "0")} CLEAR`;
       dom.overlayTitle.textContent = `第 ${level} 关完成！`;
       dom.overlayText.textContent = "金矿大丰收！下一关矿层会更深，目标也更高。";
@@ -612,7 +492,14 @@
     dom.timeProgress.classList.remove("is-urgent");
   }
 
+  function showGameScreen() {
+    dom.homeScreen.hidden = true;
+    dom.gameScreen.hidden = false;
+    dom.homeButton.hidden = false;
+  }
+
   function startNewGame() {
+    showGameScreen();
     totalScore = 0;
     runStats = { diamonds: 0, tnt: 0 };
     setupLevel(1);
@@ -624,6 +511,7 @@
   }
 
   function startNextLevel() {
+    showGameScreen();
     if (level >= LEVELS.length) {
       mode = "win";
       renderOverlay("win");
@@ -638,6 +526,7 @@
   }
 
   function retryLevel() {
+    showGameScreen();
     totalScore = scoreAtLevelStart;
     runStats = { ...runStatsAtLevelStart };
     const retryIndex = level;
@@ -678,7 +567,15 @@
       return;
     }
 
-    if (mode === "playing" || mode === "paused" || mode === "title") {
+    if (mode === "home") {
+      playSound("ui");
+      dom.homeHowTo.classList.add("is-highlighted");
+      dom.homeHowTo.scrollIntoView({ behavior: "smooth", block: "center" });
+      window.setTimeout(() => dom.homeHowTo.classList.remove("is-highlighted"), 1300);
+      return;
+    }
+
+    if (mode === "playing" || mode === "paused") {
       helpReturnMode = mode;
       mode = "help";
       renderOverlay("help");
@@ -697,11 +594,27 @@
       mode = "paused";
       renderOverlay("paused");
     } else {
-      mode = "title";
-      renderOverlay("title");
+      mode = "home";
+      hideOverlay();
     }
     playSound("ui");
     updateUi();
+  }
+
+  function goHome() {
+    totalScore = 0;
+    runStats = { diamonds: 0, tnt: 0 };
+    setupLevel(1);
+    mode = "home";
+    hideOverlay();
+    dom.gameScreen.hidden = true;
+    dom.homeScreen.hidden = false;
+    dom.homeButton.hidden = true;
+    dom.homeHowTo.classList.remove("is-highlighted");
+    dom.liveStatus.textContent = "已返回首页。";
+    playSound("ui");
+    updateUi();
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
   function toggleSound() {
@@ -936,191 +849,530 @@
     }
   }
 
+  const INK = "#263840";
+
+  function strokeCurrentPath(fillColor, strokeColor = INK, lineWidth = 1.6) {
+    if (fillColor) {
+      ctx.fillStyle = fillColor;
+      ctx.fill();
+    }
+    if (strokeColor) {
+      ctx.strokeStyle = strokeColor;
+      ctx.lineWidth = lineWidth;
+      ctx.stroke();
+    }
+  }
+
+  function traceRoundedRect(x, y, width, height, radius) {
+    const r = Math.min(radius, width / 2, height / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + width - r, y);
+    ctx.quadraticCurveTo(x + width, y, x + width, y + r);
+    ctx.lineTo(x + width, y + height - r);
+    ctx.quadraticCurveTo(x + width, y + height, x + width - r, y + height);
+    ctx.lineTo(x + r, y + height);
+    ctx.quadraticCurveTo(x, y + height, x, y + height - r);
+    ctx.lineTo(x, y + r);
+    ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.closePath();
+  }
+
+  function drawInkCircle(x, y, radius, fillColor, strokeWidth = 1.5) {
+    ctx.beginPath();
+    ctx.ellipse(x, y, radius * 1.03, radius * 0.96, 0, 0, TAU);
+    if (strokeWidth > 0) {
+      strokeCurrentPath(fillColor, INK, strokeWidth);
+    } else {
+      ctx.fillStyle = fillColor;
+      ctx.fill();
+    }
+  }
+
   function drawPixelLine(x1, y1, x2, y2, color, blockSize = 2) {
     const dx = x2 - x1;
     const dy = y2 - y1;
-    const distance = Math.max(Math.abs(dx), Math.abs(dy));
-    const steps = Math.max(1, Math.ceil(distance / Math.max(1, blockSize * 0.55)));
-    ctx.fillStyle = color;
-    for (let i = 0; i <= steps; i += 1) {
-      const t = i / steps;
-      ctx.fillRect(
-        Math.round(x1 + dx * t - blockSize / 2),
-        Math.round(y1 + dy * t - blockSize / 2),
-        blockSize,
-        blockSize,
-      );
-    }
+    const length = Math.hypot(dx, dy);
+    if (length < 0.01) return;
+
+    const nx = -dy / length;
+    const ny = dx / length;
+    const bend = Math.sin((x1 + x2) * 0.07 + (y1 + y2) * 0.051 + cloudTime * 0.025) * Math.min(1.15, length * 0.018);
+
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = blockSize;
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.quadraticCurveTo(
+      (x1 + x2) / 2 + nx * bend,
+      (y1 + y2) / 2 + ny * bend,
+      x2,
+      y2,
+    );
+    ctx.stroke();
+    ctx.restore();
   }
 
   function drawCloud(cloud) {
     const x = Math.round(cloud.x);
-    const y = Math.round(cloud.y);
-    const u = cloud.unit;
+    const y = Math.round(cloud.y + Math.sin(cloudTime * 0.72 + cloud.x * 0.035) * 1.2);
+    const scale = cloud.unit === 3 ? 1.35 : 1;
 
-    ctx.fillStyle = "#3d6687";
-    ctx.fillRect(x - 11 * u, y + 2 * u, 27 * u, 3 * u);
-    ctx.fillRect(x - 15 * u, y + u, 36 * u, 2 * u);
-    ctx.fillRect(x - 7 * u, y - 2 * u, 9 * u, 2 * u);
-    ctx.fillRect(x + 3 * u, y - 4 * u, 9 * u, 3 * u);
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(scale, scale);
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
 
-    ctx.fillStyle = "#aec7df";
-    ctx.fillRect(x - 14 * u, y, 30 * u, 3 * u);
-    ctx.fillRect(x - 9 * u, y - u, 15 * u, 2 * u);
-    ctx.fillRect(x - u, y - 4 * u, 9 * u, 6 * u);
-    ctx.fillRect(x + 8 * u, y - 2 * u, 8 * u, 4 * u);
-    ctx.fillRect(x + 14 * u, y, 5 * u, 2 * u);
-    ctx.fillRect(x - 16 * u, y + 2 * u, 8 * u, u);
+    ctx.beginPath();
+    ctx.moveTo(-14, 5);
+    ctx.bezierCurveTo(-20, 3, -20, -3, -14, -5);
+    ctx.bezierCurveTo(-13, -12, -4, -14, 1, -9);
+    ctx.bezierCurveTo(6, -17, 17, -13, 18, -5);
+    ctx.bezierCurveTo(26, -6, 30, 2, 24, 6);
+    ctx.bezierCurveTo(14, 9, -6, 8, -14, 5);
+    ctx.closePath();
+    strokeCurrentPath("#fffdf5", "#486472", 1.3);
 
-    ctx.fillStyle = "#d9e9f8";
-    ctx.fillRect(x - 11 * u, y - 2 * u, 7 * u, 2 * u);
-    ctx.fillRect(x + 10 * u, y - 3 * u, 5 * u, 2 * u);
-    ctx.fillStyle = "#7fa3c2";
-    ctx.fillRect(x - 7 * u, y + 3 * u, 21 * u, u);
+    ctx.beginPath();
+    ctx.moveTo(-10, 3);
+    ctx.bezierCurveTo(-2, 6, 12, 6, 21, 3);
+    ctx.strokeStyle = "#b7d7e2";
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+    ctx.restore();
   }
 
   function drawSky() {
-    const bandHeight = Math.ceil(GROUND_Y / SKY_BANDS.length);
-    SKY_BANDS.forEach((color, index) => {
-      ctx.fillStyle = color;
-      ctx.fillRect(0, index * bandHeight, W, bandHeight + 1);
-    });
+    const skyGradient = ctx.createLinearGradient(0, 0, 0, GROUND_Y + 12);
+    skyGradient.addColorStop(0, "#69afd1");
+    skyGradient.addColorStop(0.58, "#a5d8e6");
+    skyGradient.addColorStop(1, "#d9edf0");
+    ctx.fillStyle = skyGradient;
+    ctx.fillRect(0, 0, W, GROUND_Y + 12);
 
-    // 夜空星点：逐颗改变透明度，形成轻微的像素闪烁。
-    stars.forEach((star) => {
-      const glow = 0.42 + (Math.sin(cloudTime * star.speed + star.phase) + 1) * 0.29;
-      ctx.globalAlpha = glow;
-      ctx.fillStyle = star.color;
-      ctx.fillRect(star.x, star.y, star.size, star.size);
-      if (star.size === 2) {
-        ctx.fillRect(star.x - 1, star.y + 1, 1, 1);
-        ctx.fillRect(star.x + 2, star.y, 1, 1);
-      }
-    });
-    ctx.globalAlpha = 1;
+    // 淡彩晕染，避免天空像一块完全均匀的纯色。
+    ctx.save();
+    ctx.fillStyle = "rgba(255, 248, 213, 0.16)";
+    ctx.beginPath();
+    ctx.ellipse(360, 44, 115, 42, -0.15, 0, TAU);
+    ctx.fill();
+    ctx.fillStyle = "rgba(68, 130, 170, 0.1)";
+    ctx.beginPath();
+    ctx.ellipse(88, 38, 90, 30, 0.08, 0, TAU);
+    ctx.fill();
+    ctx.restore();
 
-    // 冷色像素月亮与柔和的方形月晕。
-    ctx.fillStyle = "rgba(137, 184, 220, 0.1)";
-    ctx.fillRect(414, 8, 36, 30);
-    ctx.fillRect(418, 4, 28, 40);
-    ctx.fillStyle = "#8ea9c1";
-    ctx.fillRect(421, 12, 24, 22);
-    ctx.fillRect(417, 17, 32, 12);
-    ctx.fillStyle = "#d7e8f8";
-    ctx.fillRect(422, 11, 22, 22);
-    ctx.fillRect(418, 16, 30, 12);
-    ctx.fillStyle = "#f5f9ff";
-    ctx.fillRect(422, 12, 10, 7);
-    ctx.fillRect(420, 17, 5, 5);
-    ctx.fillStyle = "#9cb6cf";
-    ctx.fillRect(438, 14, 4, 4);
-    ctx.fillRect(432, 25, 6, 3);
-    ctx.fillRect(441, 22, 3, 3);
+    // 手绘太阳
+    ctx.save();
+    ctx.translate(431, 25);
+    ctx.lineCap = "round";
+    ctx.strokeStyle = "#cf792e";
+    ctx.lineWidth = 1.8;
+    for (let index = 0; index < 10; index += 1) {
+      const angle = (index / 10) * TAU + 0.08;
+      const inner = index % 2 === 0 ? 17 : 16;
+      const outer = index % 2 === 0 ? 23 : 21;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(angle) * inner, Math.sin(angle) * inner);
+      ctx.lineTo(Math.cos(angle + 0.03) * outer, Math.sin(angle + 0.03) * outer);
+      ctx.stroke();
+    }
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 14.5, 13.5, -0.08, 0, TAU);
+    strokeCurrentPath("#ffd568", "#263840", 1.7);
+    ctx.beginPath();
+    ctx.arc(-4, -4, 4, 0, TAU);
+    ctx.fillStyle = "rgba(255, 247, 197, 0.78)";
+    ctx.fill();
+    ctx.restore();
 
     clouds.forEach(drawCloud);
 
-    // 远山：用一列列方块拼出阶梯轮廓。
-    for (let x = 0; x < W; x += 6) {
-      const farHeight = 10 + Math.sin(x * 0.022 + 0.7) * 7 + Math.sin(x * 0.057) * 3;
-      const far = Math.max(5, Math.round(farHeight / 2) * 2);
-      ctx.fillStyle = "#173d4b";
-      ctx.fillRect(x, GROUND_Y - far, 6, far);
-      ctx.fillStyle = "#2b5a68";
-      ctx.fillRect(x, GROUND_Y - far, 3, 2);
-
-      const nearHeight = 5 + Math.sin(x * 0.035 + 4.2) * 4;
-      const near = Math.max(3, Math.round(nearHeight / 2) * 2);
-      ctx.fillStyle = "#102e3d";
-      ctx.fillRect(x, GROUND_Y - near, 6, near);
+    // 水彩远山：用柔和的曲线代替像素台阶。
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(0, GROUND_Y);
+    for (let x = 0; x <= W; x += 8) {
+      const y = GROUND_Y - (11 + Math.sin(x * 0.025 + 0.8) * 6 + Math.sin(x * 0.061) * 2.5);
+      ctx.lineTo(x, y);
     }
+    ctx.lineTo(W, GROUND_Y + 3);
+    ctx.lineTo(0, GROUND_Y + 3);
+    ctx.closePath();
+    strokeCurrentPath("#72a97a", "#3d6757", 1.1);
+
+    ctx.beginPath();
+    ctx.moveTo(0, GROUND_Y + 1);
+    for (let x = 0; x <= W; x += 7) {
+      const y = GROUND_Y - (5 + Math.sin(x * 0.04 + 3.7) * 3.5);
+      ctx.lineTo(x, y);
+    }
+    ctx.lineTo(W, GROUND_Y + 4);
+    ctx.lineTo(0, GROUND_Y + 4);
+    ctx.closePath();
+    strokeCurrentPath("#4f8b68", "#31584d", 1);
+    ctx.restore();
   }
 
   function drawUnderground() {
-    ctx.fillStyle = "#3b2928";
+    const soilGradient = ctx.createLinearGradient(0, GROUND_Y, 0, H);
+    soilGradient.addColorStop(0, "#c1885b");
+    soilGradient.addColorStop(0.38, "#a66d4a");
+    soilGradient.addColorStop(0.72, "#87543f");
+    soilGradient.addColorStop(1, "#623d35");
+    ctx.fillStyle = soilGradient;
     ctx.fillRect(0, GROUND_Y + 2, W, H - GROUND_Y);
 
     const layers = [
-      { y: 106, h: 36, color: "#3b2928", edge: "#523736" },
-      { y: 142, h: 38, color: "#332225", edge: "#472f30" },
-      { y: 180, h: 38, color: "#2b1d22", edge: "#3b282b" },
-      { y: 218, h: 36, color: "#23181e", edge: "#322227" },
-      { y: 254, h: 16, color: "#181218", edge: "#261b22" },
+      { y: 132, color: "rgba(121, 73, 50, 0.2)", line: "rgba(79, 48, 38, 0.25)", phase: 0.4 },
+      { y: 172, color: "rgba(92, 55, 43, 0.2)", line: "rgba(62, 38, 34, 0.26)", phase: 2.1 },
+      { y: 214, color: "rgba(62, 39, 37, 0.23)", line: "rgba(47, 29, 31, 0.28)", phase: 4.3 },
+      { y: 250, color: "rgba(45, 30, 34, 0.25)", line: "rgba(35, 23, 27, 0.3)", phase: 1.6 },
     ];
 
-    layers.forEach((layer, index) => {
-      ctx.fillStyle = layer.color;
-      ctx.fillRect(0, layer.y, W, layer.h);
-      ctx.fillStyle = layer.edge;
-      ctx.fillRect(0, layer.y, W, 2);
-      if (index % 2 === 0) {
-        ctx.fillStyle = "rgba(2, 7, 13, 0.26)";
-        ctx.fillRect(0, layer.y + layer.h - 2, W, 2);
+    layers.forEach((layer) => {
+      ctx.beginPath();
+      ctx.moveTo(0, layer.y + Math.sin(layer.phase) * 2);
+      for (let x = 8; x <= W; x += 8) {
+        ctx.lineTo(x, layer.y + Math.sin(x * 0.035 + layer.phase) * 2.4);
       }
+      ctx.lineTo(W, H);
+      ctx.lineTo(0, H);
+      ctx.closePath();
+      ctx.fillStyle = layer.color;
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(0, layer.y + Math.sin(layer.phase) * 2);
+      for (let x = 8; x <= W; x += 8) {
+        ctx.lineTo(x, layer.y + Math.sin(x * 0.035 + layer.phase) * 2.4);
+      }
+      ctx.strokeStyle = layer.line;
+      ctx.lineWidth = 1.1;
+      ctx.stroke();
     });
 
-    soilCracks.forEach((crack) => {
-      ctx.fillStyle = "rgba(2, 7, 13, 0.34)";
-      ctx.fillRect(crack.x, crack.y, crack.w, 2);
-      ctx.fillRect(crack.x + Math.floor(crack.w * 0.55), crack.y + 2, Math.floor(crack.w * 0.45), 2);
+    soilCracks.forEach((crack, index) => {
+      ctx.save();
+      ctx.strokeStyle = "rgba(64, 39, 33, 0.24)";
+      ctx.lineWidth = 1;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(crack.x, crack.y);
+      ctx.bezierCurveTo(
+        crack.x + crack.w * 0.35,
+        crack.y + (index % 2 === 0 ? -2 : 2),
+        crack.x + crack.w * 0.68,
+        crack.y + (index % 2 === 0 ? 2 : -1),
+        crack.x + crack.w,
+        crack.y,
+      );
+      ctx.stroke();
+      ctx.restore();
     });
 
-    soilSpecks.forEach((speck) => {
+    soilSpecks.forEach((speck, index) => {
       ctx.fillStyle = speck.color;
-      ctx.fillRect(speck.x, speck.y, speck.w, speck.h);
+      ctx.beginPath();
+      ctx.ellipse(speck.x, speck.y, speck.w * 0.55, speck.h * 0.7 + 0.4, index * 0.37, 0, TAU);
+      ctx.fill();
     });
 
-    // 顶部草皮与土壤边缘
-    ctx.fillStyle = "#1d4b46";
-    ctx.fillRect(0, GROUND_Y, W, 4);
-    ctx.fillStyle = "#38766b";
-    for (let x = 0; x < W; x += 8) {
-      ctx.fillRect(x, GROUND_Y - 1, 5, 2);
-      if ((x / 8) % 3 === 0) ctx.fillRect(x + 2, GROUND_Y - 3, 2, 2);
+    // 草皮边缘和铅笔勾线
+    ctx.fillStyle = "#4f8761";
+    ctx.fillRect(0, GROUND_Y, W, 5);
+    ctx.strokeStyle = "#254239";
+    ctx.lineWidth = 1.4;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(0, GROUND_Y + 1);
+    for (let x = 6; x <= W; x += 6) {
+      ctx.lineTo(x, GROUND_Y + 1 + Math.sin(x * 0.12) * 0.7);
     }
-    ctx.fillStyle = "#171017";
-    ctx.fillRect(0, GROUND_Y + 4, W, 3);
-    ctx.fillStyle = "#070c13";
-    ctx.fillRect(0, GROUND_Y + 4, 5, H - GROUND_Y);
-    ctx.fillRect(W - 5, GROUND_Y + 4, 5, H - GROUND_Y);
+    ctx.stroke();
+
+    for (let x = 3; x < W; x += 9) {
+      const height = 2 + ((x / 9) % 3);
+      ctx.beginPath();
+      ctx.moveTo(x, GROUND_Y);
+      ctx.quadraticCurveTo(x - 2, GROUND_Y - height, x - 4, GROUND_Y - height - 1);
+      ctx.moveTo(x, GROUND_Y);
+      ctx.quadraticCurveTo(x + 1, GROUND_Y - height, x + 3, GROUND_Y - height - 1);
+      ctx.strokeStyle = "#315c47";
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    }
+
+    ctx.beginPath();
+    ctx.moveTo(0, GROUND_Y + 6);
+    for (let x = 7; x <= W; x += 7) {
+      ctx.lineTo(x, GROUND_Y + 6 + Math.sin(x * 0.075) * 1.1);
+    }
+    ctx.strokeStyle = "rgba(42, 28, 27, 0.58)";
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
   }
 
-  function drawSprite(spriteName, x, y, scale = 1) {
-    const definition = SPRITES[spriteName];
-    const { rows, palette } = definition;
-    const width = rows[0].length;
-    const height = rows.length;
-    const originX = Math.round(x - (width * scale) / 2);
-    const originY = Math.round(y - (height * scale) / 2);
+  function drawGoldNugget(radius) {
+    const r = radius;
+    ctx.save();
+    ctx.beginPath();
+    ctx.ellipse(1.6, r * 0.5, r * 1.08, r * 0.5, 0, 0, TAU);
+    ctx.fillStyle = "rgba(47, 36, 31, 0.2)";
+    ctx.fill();
 
-    for (let row = 0; row < height; row += 1) {
-      const pixels = rows[row];
-      for (let col = 0; col < pixels.length; col += 1) {
-        const color = palette[pixels[col]];
-        if (!color) continue;
-        ctx.fillStyle = color;
-        ctx.fillRect(originX + col * scale, originY + row * scale, scale, scale);
-      }
-    }
+    ctx.beginPath();
+    ctx.moveTo(-r * 0.94, -r * 0.08);
+    ctx.bezierCurveTo(-r * 0.86, -r * 0.7, -r * 0.35, -r * 0.98, r * 0.08, -r * 0.9);
+    ctx.bezierCurveTo(r * 0.62, -r * 0.86, r * 0.98, -r * 0.38, r * 0.93, r * 0.16);
+    ctx.bezierCurveTo(r * 0.88, r * 0.72, r * 0.3, r * 0.94, -r * 0.24, r * 0.86);
+    ctx.bezierCurveTo(-r * 0.72, r * 0.8, -r, r * 0.38, -r * 0.94, -r * 0.08);
+    ctx.closePath();
+    strokeCurrentPath("#f1b43c", INK, Math.max(1.35, r * 0.12));
+
+    ctx.beginPath();
+    ctx.moveTo(-r * 0.65, -r * 0.18);
+    ctx.bezierCurveTo(-r * 0.55, -r * 0.62, -r * 0.18, -r * 0.72, r * 0.11, -r * 0.63);
+    ctx.bezierCurveTo(-r * 0.08, -r * 0.42, -r * 0.38, -r * 0.3, -r * 0.65, -r * 0.18);
+    ctx.closePath();
+    ctx.fillStyle = "#ffe27a";
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.moveTo(r * 0.14, r * 0.64);
+    ctx.quadraticCurveTo(r * 0.7, r * 0.5, r * 0.74, r * 0.05);
+    ctx.strokeStyle = "#cf7d27";
+    ctx.lineWidth = Math.max(1.2, r * 0.13);
+    ctx.lineCap = "round";
+    ctx.stroke();
+
+    ctx.strokeStyle = "rgba(255, 247, 190, 0.88)";
+    ctx.lineWidth = Math.max(1, r * 0.09);
+    ctx.beginPath();
+    ctx.arc(-r * 0.35, -r * 0.22, r * 0.27, Math.PI * 1.02, Math.PI * 1.55);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawDiamond(radius, rotation) {
+    const r = radius;
+    ctx.save();
+    ctx.rotate(Math.sin(rotation) * 0.06);
+    ctx.beginPath();
+    ctx.moveTo(-r * 0.55, -r * 0.9);
+    ctx.quadraticCurveTo(0, -r * 1.02, r * 0.55, -r * 0.9);
+    ctx.lineTo(r * 0.98, -r * 0.2);
+    ctx.lineTo(0, r);
+    ctx.lineTo(-r * 0.98, -r * 0.2);
+    ctx.closePath();
+    strokeCurrentPath("#79c9d8", INK, 1.5);
+
+    ctx.beginPath();
+    ctx.moveTo(-r * 0.55, -r * 0.9);
+    ctx.lineTo(r * 0.55, -r * 0.9);
+    ctx.lineTo(r * 0.3, -r * 0.2);
+    ctx.lineTo(-r * 0.3, -r * 0.2);
+    ctx.closePath();
+    ctx.fillStyle = "#d4f4f5";
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.moveTo(-r * 0.98, -r * 0.2);
+    ctx.lineTo(-r * 0.3, -r * 0.2);
+    ctx.lineTo(0, r);
+    ctx.closePath();
+    ctx.fillStyle = "#4aa6be";
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.moveTo(r * 0.98, -r * 0.2);
+    ctx.lineTo(r * 0.3, -r * 0.2);
+    ctx.lineTo(0, r);
+    ctx.closePath();
+    ctx.fillStyle = "#2990ab";
+    ctx.fill();
+
+    ctx.strokeStyle = "rgba(38, 56, 64, 0.58)";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(-r * 0.55, -r * 0.9);
+    ctx.lineTo(-r * 0.3, -r * 0.2);
+    ctx.lineTo(0, r);
+    ctx.moveTo(r * 0.55, -r * 0.9);
+    ctx.lineTo(r * 0.3, -r * 0.2);
+    ctx.moveTo(-r * 0.3, -r * 0.2);
+    ctx.lineTo(r * 0.3, -r * 0.2);
+    ctx.stroke();
+
+    ctx.strokeStyle = "#ffffff";
+    ctx.lineWidth = 1.25;
+    ctx.beginPath();
+    ctx.moveTo(r * 0.94, -r * 1.08);
+    ctx.lineTo(r * 0.94, -r * 0.82);
+    ctx.moveTo(r * 0.8, -r * 0.95);
+    ctx.lineTo(r * 1.08, -r * 0.95);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawRock(radius, rotation) {
+    const r = radius;
+    ctx.save();
+    ctx.rotate(Math.sin(rotation) * 0.045);
+    ctx.beginPath();
+    ctx.ellipse(1.4, r * 0.58, r, r * 0.36, 0, 0, TAU);
+    ctx.fillStyle = "rgba(45, 38, 37, 0.2)";
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.moveTo(-r * 0.86, -r * 0.05);
+    ctx.lineTo(-r * 0.58, -r * 0.72);
+    ctx.quadraticCurveTo(-r * 0.12, -r * 0.96, r * 0.28, -r * 0.78);
+    ctx.lineTo(r * 0.87, -r * 0.25);
+    ctx.lineTo(r * 0.78, r * 0.53);
+    ctx.quadraticCurveTo(0, r * 0.8, -r * 0.72, r * 0.52);
+    ctx.closePath();
+    strokeCurrentPath("#84949a", INK, Math.max(1.35, r * 0.12));
+
+    ctx.beginPath();
+    ctx.moveTo(-r * 0.56, -r * 0.62);
+    ctx.lineTo(-r * 0.12, -r * 0.76);
+    ctx.lineTo(r * 0.05, -r * 0.42);
+    ctx.lineTo(-r * 0.3, -r * 0.22);
+    ctx.closePath();
+    ctx.fillStyle = "#bac6c8";
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.moveTo(-r * 0.27, -r * 0.2);
+    ctx.lineTo(r * 0.12, -r * 0.38);
+    ctx.lineTo(r * 0.48, -r * 0.1);
+    ctx.lineTo(r * 0.3, r * 0.33);
+    ctx.strokeStyle = "#4d5d65";
+    ctx.lineWidth = Math.max(1, r * 0.09);
+    ctx.lineCap = "round";
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawBone(radius, rotation) {
+    const half = radius * 0.72;
+    ctx.save();
+    ctx.rotate(Math.sin(rotation) * 0.14);
+    ctx.lineCap = "round";
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 5.5;
+    ctx.beginPath();
+    ctx.moveTo(-half, 0);
+    ctx.lineTo(half, 0);
+    ctx.stroke();
+    ctx.strokeStyle = "#fff9e9";
+    ctx.lineWidth = 3.2;
+    ctx.stroke();
+
+    [-half, half].forEach((endX) => {
+      [-2.3, 2.3].forEach((offsetY) => {
+        drawInkCircle(endX, offsetY, 2.9, "#fff9e9", 1.25);
+      });
+    });
+    ctx.restore();
+  }
+
+  function drawBag(radius, rotation) {
+    const r = radius;
+    ctx.save();
+    ctx.rotate(Math.sin(rotation) * 0.04);
+    ctx.beginPath();
+    ctx.moveTo(-r * 0.38, -r * 0.82);
+    ctx.lineTo(r * 0.38, -r * 0.82);
+    ctx.lineTo(r * 0.58, -r * 0.28);
+    ctx.bezierCurveTo(r * 1.14, r * 0.12, r * 0.94, r * 0.92, r * 0.2, r * 0.94);
+    ctx.bezierCurveTo(-r * 0.7, r, -r * 1.14, r * 0.28, -r * 0.58, -r * 0.28);
+    ctx.closePath();
+    strokeCurrentPath("#9f5979", INK, 1.45);
+
+    ctx.beginPath();
+    ctx.moveTo(-r * 0.55, -r * 0.56);
+    ctx.quadraticCurveTo(0, -r * 0.36, r * 0.55, -r * 0.56);
+    ctx.strokeStyle = "#4c313e";
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(-r * 0.48, r * 0.12);
+    ctx.quadraticCurveTo(-r * 0.5, r * 0.7, -r * 0.15, r * 0.72);
+    ctx.strokeStyle = "rgba(255, 220, 231, 0.42)";
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+
+    ctx.font = "900 11px 'Kaiti SC', 'Comic Sans MS', cursive";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.lineWidth = 2.4;
+    ctx.strokeStyle = "#573243";
+    ctx.strokeText("?", 0, r * 0.28);
+    ctx.fillStyle = "#ffe28a";
+    ctx.fillText("?", 0, r * 0.28);
+    ctx.restore();
+  }
+
+  function drawTnt(radius, rotation) {
+    const r = radius;
+    ctx.save();
+    ctx.rotate(Math.sin(rotation) * 0.04);
+    traceRoundedRect(-r * 0.65, -r * 0.55, r * 1.3, r * 1.55, 2.2);
+    strokeCurrentPath("#dd5846", INK, 1.45);
+
+    ctx.fillStyle = "#f8e7c4";
+    ctx.fillRect(-r * 0.64, -r * 0.08, r * 1.28, r * 0.45);
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 1;
+    ctx.strokeRect(-r * 0.64, -r * 0.08, r * 1.28, r * 0.45);
+
+    ctx.font = "900 6px 'Courier New', monospace";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillStyle = "#3c3033";
+    ctx.fillText("TNT", 0, r * 0.15);
+
+    ctx.beginPath();
+    ctx.moveTo(r * 0.08, -r * 0.58);
+    ctx.bezierCurveTo(r * 0.2, -r * 0.98, r * 0.62, -r * 1.02, r * 0.6, -r * 0.76);
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 1.4;
+    ctx.lineCap = "round";
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(r * 0.6, -r * 0.76, 1.6, 0, TAU);
+    ctx.fillStyle = "#ffd568";
+    ctx.fill();
+    ctx.restore();
   }
 
   function drawObject(object, overrideX, overrideY) {
     const spec = OBJECT_TYPES[object.type];
     const x = overrideX ?? object.x;
     const y = overrideY ?? object.y;
-    drawSprite(spec.sprite, x, y, spec.scale);
 
-    if (object.type === "diamond") {
-      ctx.fillStyle = "#ffffff";
-      ctx.fillRect(Math.round(x) - 3, Math.round(y) - 5, 2, 2);
+    ctx.save();
+    ctx.translate(Math.round(x), Math.round(y));
+    if (object.type === "goldS" || object.type === "goldM" || object.type === "goldL") {
+      drawGoldNugget(spec.radius);
+    } else if (object.type === "diamond") {
+      drawDiamond(spec.radius, object.wobble);
+    } else if (object.type === "rockS" || object.type === "rockL") {
+      drawRock(spec.radius, object.wobble);
+    } else if (object.type === "bone") {
+      drawBone(spec.radius, object.wobble);
+    } else if (object.type === "bag") {
+      drawBag(spec.radius, object.wobble);
+    } else if (object.type === "tnt") {
+      drawTnt(spec.radius, object.wobble);
     }
-    if (object.type === "bag") {
-      ctx.fillStyle = "#ffe36a";
-      ctx.fillRect(Math.round(x) - 2, Math.round(y) - 2, 2, 7);
-      ctx.fillRect(Math.round(x), Math.round(y) - 2, 4, 2);
-      ctx.fillRect(Math.round(x) + 2, Math.round(y), 2, 3);
-      ctx.fillRect(Math.round(x), Math.round(y) + 2, 4, 2);
-      ctx.fillRect(Math.round(x), Math.round(y) + 4, 2, 2);
-    }
+    ctx.restore();
   }
 
   function drawObjects() {
@@ -1137,8 +1389,8 @@
     const nx = dy;
     const ny = -dx;
 
-    drawPixelLine(ANCHOR_X + 1, ANCHOR_Y + 1, hook.x + 1, hook.y + 1, "#030810", 2);
-    drawPixelLine(ANCHOR_X, ANCHOR_Y, hook.x, hook.y, "#dce3d7", 2);
+    drawPixelLine(ANCHOR_X + 1.2, ANCHOR_Y + 1.2, hook.x + 1.2, hook.y + 1.2, "rgba(38, 56, 64, 0.5)", 2.4);
+    drawPixelLine(ANCHOR_X, ANCHOR_Y, hook.x, hook.y, "#f7edd6", 2.1);
 
     if (rope.caught) {
       drawObject(rope.caught, hook.x + dx * 3, hook.y + dy * 3);
@@ -1151,117 +1403,165 @@
     const rightX = baseX - nx * 4;
     const rightY = baseY - ny * 4;
 
-    drawPixelLine(baseX, baseY, leftX, leftY, "#4d687b", 3);
-    drawPixelLine(baseX, baseY, rightX, rightY, "#4d687b", 3);
-    drawPixelLine(leftX, leftY, leftX + dx * 3, leftY + dy * 3, "#4d687b", 3);
-    drawPixelLine(rightX, rightY, rightX + dx * 3, rightY + dy * 3, "#4d687b", 3);
+    drawPixelLine(baseX, baseY, leftX, leftY, INK, 3.2);
+    drawPixelLine(baseX, baseY, rightX, rightY, INK, 3.2);
+    drawPixelLine(leftX, leftY, leftX + dx * 3, leftY + dy * 3, INK, 3.2);
+    drawPixelLine(rightX, rightY, rightX + dx * 3, rightY + dy * 3, INK, 3.2);
 
-    ctx.fillStyle = "#e1ebf0";
-    ctx.fillRect(Math.round(baseX) - 2, Math.round(baseY) - 2, 3, 3);
-    ctx.fillRect(Math.round(leftX + dx * 2) - 1, Math.round(leftY + dy * 2) - 1, 2, 2);
-    ctx.fillRect(Math.round(rightX + dx * 2) - 1, Math.round(rightY + dy * 2) - 1, 2, 2);
+    drawPixelLine(baseX, baseY, leftX, leftY, "#b9c6c7", 1.5);
+    drawPixelLine(baseX, baseY, rightX, rightY, "#b9c6c7", 1.5);
+    drawPixelLine(leftX, leftY, leftX + dx * 3, leftY + dy * 3, "#b9c6c7", 1.5);
+    drawPixelLine(rightX, rightY, rightX + dx * 3, rightY + dy * 3, "#b9c6c7", 1.5);
 
-    // 卷线器到绳锚之间的一小段金属导向绳
-    ctx.fillStyle = "#cbd5d9";
-    ctx.fillRect(ANCHOR_X - 1, 92, 2, 10);
-    ctx.fillStyle = "#738a98";
-    ctx.fillRect(ANCHOR_X + 1, 93, 1, 9);
+    drawInkCircle(baseX, baseY, 2.8, "#dce5e5", 1.2);
+    drawInkCircle(leftX + dx * 2.4, leftY + dy * 2.4, 1.7, "#dce5e5", 1);
+    drawInkCircle(rightX + dx * 2.4, rightY + dy * 2.4, 1.7, "#dce5e5", 1);
+
+    // 卷线器到绳锚之间的导向绳
+    ctx.save();
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 3;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(ANCHOR_X, 92);
+    ctx.lineTo(ANCHOR_X, 102);
+    ctx.stroke();
+    ctx.strokeStyle = "#dce5e5";
+    ctx.lineWidth = 1.3;
+    ctx.stroke();
+    ctx.restore();
   }
 
   function drawMiner() {
-    // 靴子与裤腿
-    ctx.fillStyle = "#31445e";
-    ctx.fillRect(207, 93, 8, 7);
-    ctx.fillRect(219, 93, 8, 7);
-    ctx.fillStyle = "#1a293b";
-    ctx.fillRect(204, 98, 12, 4);
-    ctx.fillRect(218, 98, 12, 4);
-    ctx.fillStyle = "#52718a";
-    ctx.fillRect(207, 94, 3, 4);
-    ctx.fillRect(219, 94, 3, 4);
+    ctx.save();
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
 
-    // 红色衬衫与蓝色背带裤
-    ctx.fillStyle = "#cf493d";
-    ctx.fillRect(208, 82, 19, 13);
-    ctx.fillRect(204, 86, 6, 8);
-    ctx.fillRect(225, 86, 6, 7);
-    ctx.fillStyle = "#2d6f9f";
-    ctx.fillRect(211, 87, 14, 10);
-    ctx.fillRect(211, 82, 3, 8);
-    ctx.fillRect(222, 82, 3, 8);
-    ctx.fillStyle = "#73b4d3";
-    ctx.fillRect(212, 83, 1, 5);
-    ctx.fillRect(223, 83, 1, 5);
-    ctx.fillStyle = "#f4c441";
-    ctx.fillRect(212, 88, 2, 2);
-    ctx.fillRect(222, 88, 2, 2);
+    // 地面投影
+    ctx.beginPath();
+    ctx.ellipse(232, 102, 39, 5.5, 0, 0, TAU);
+    ctx.fillStyle = "rgba(34, 48, 45, 0.18)";
+    ctx.fill();
 
-    // 手臂伸向卷线器
-    ctx.fillStyle = "#cf493d";
-    ctx.fillRect(226, 86, 17, 5);
-    ctx.fillStyle = "#f0b17c";
-    ctx.fillRect(240, 86, 7, 5);
-    ctx.fillRect(244, 87, 5, 2);
+    // 裤腿与靴子
+    traceRoundedRect(208, 92, 8, 9, 3);
+    strokeCurrentPath("#385b72", INK, 1.4);
+    traceRoundedRect(222, 92, 8, 9, 3);
+    strokeCurrentPath("#385b72", INK, 1.4);
+    traceRoundedRect(204, 98, 13, 4.5, 2);
+    strokeCurrentPath("#2d3842", INK, 1.3);
+    traceRoundedRect(219, 98, 13, 4.5, 2);
+    strokeCurrentPath("#2d3842", INK, 1.3);
 
-    // 头和耳朵
-    ctx.fillStyle = "#efb07a";
-    ctx.fillRect(210, 72, 14, 11);
-    ctx.fillRect(224, 77, 3, 4);
-    ctx.fillRect(207, 76, 4, 4);
-    ctx.fillStyle = "#d88f62";
-    ctx.fillRect(211, 80, 9, 3);
+    // 红衬衫和背带裤
+    ctx.beginPath();
+    ctx.moveTo(207, 84);
+    ctx.quadraticCurveTo(219, 78, 231, 84);
+    ctx.lineTo(233, 95);
+    ctx.quadraticCurveTo(219, 100, 205, 95);
+    ctx.closePath();
+    strokeCurrentPath("#df6748", INK, 1.6);
 
-    // 白胡子、眼睛和鼻子
-    ctx.fillStyle = "#fff7e7";
-    ctx.fillRect(210, 81, 13, 4);
-    ctx.fillRect(214, 79, 5, 3);
-    ctx.fillStyle = "#1a293b";
-    ctx.fillRect(212, 76, 2, 2);
-    ctx.fillRect(219, 76, 2, 2);
-    ctx.fillStyle = "#e6a170";
-    ctx.fillRect(222, 77, 3, 3);
+    ctx.beginPath();
+    ctx.moveTo(212, 86);
+    ctx.lineTo(226, 86);
+    ctx.lineTo(228, 97);
+    ctx.quadraticCurveTo(220, 99, 212, 97);
+    ctx.closePath();
+    strokeCurrentPath("#3f7896", INK, 1.25);
+    ctx.beginPath();
+    ctx.moveTo(212, 86);
+    ctx.lineTo(212, 82);
+    ctx.moveTo(226, 86);
+    ctx.lineTo(226, 82);
+    ctx.strokeStyle = "#315f79";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.fillStyle = "#f3c54d";
+    ctx.beginPath();
+    ctx.arc(213, 88, 1.3, 0, TAU);
+    ctx.arc(225, 88, 1.3, 0, TAU);
+    ctx.fill();
 
-    // 黄色矿工安全帽与矿灯
-    ctx.fillStyle = "#d28a22";
-    ctx.fillRect(205, 72, 24, 3);
-    ctx.fillStyle = "#f4c441";
-    ctx.fillRect(207, 69, 19, 5);
-    ctx.fillRect(211, 66, 11, 4);
-    ctx.fillStyle = "#ffe378";
-    ctx.fillRect(212, 67, 8, 2);
-    ctx.fillRect(208, 70, 8, 2);
-    ctx.fillStyle = "#714c26";
-    ctx.fillRect(214, 65, 7, 2);
-    ctx.fillStyle = "#fff9d0";
-    ctx.fillRect(215, 67, 4, 4);
+    // 伸向卷线器的手臂
+    ctx.beginPath();
+    ctx.moveTo(229, 86);
+    ctx.quadraticCurveTo(239, 83, 247, 86);
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 6.5;
+    ctx.stroke();
+    ctx.strokeStyle = "#df6748";
+    ctx.lineWidth = 4.2;
+    ctx.stroke();
+    drawInkCircle(247, 86.5, 3, "#f1b78d", 1.2);
+
+    // 头、耳朵和鼻子
+    drawInkCircle(218.5, 78.5, 7.7, "#f2ba90", 1.55);
+    drawInkCircle(210, 79.5, 2.2, "#edac82", 1.1);
+    ctx.beginPath();
+    ctx.ellipse(225.5, 80, 2.2, 2.7, 0, 0, TAU);
+    strokeCurrentPath("#eba47c", INK, 1);
+    ctx.fillStyle = INK;
+    ctx.beginPath();
+    ctx.arc(215.5, 77.5, 1.05, 0, TAU);
+    ctx.arc(221.5, 77.5, 1.05, 0, TAU);
+    ctx.fill();
+
+    // 白胡子和胡子
+    ctx.beginPath();
+    ctx.moveTo(210.5, 82);
+    ctx.quadraticCurveTo(218, 86, 226.5, 82);
+    ctx.quadraticCurveTo(224, 89, 218, 88.5);
+    ctx.quadraticCurveTo(212, 88.5, 210.5, 82);
+    ctx.closePath();
+    strokeCurrentPath("#fffaf0", INK, 1.15);
+
+    // 安全帽
+    ctx.beginPath();
+    ctx.moveTo(208, 73);
+    ctx.quadraticCurveTo(208, 64, 218, 63.5);
+    ctx.quadraticCurveTo(229, 64, 230, 73);
+    ctx.closePath();
+    strokeCurrentPath("#f2c34b", INK, 1.55);
+    ctx.beginPath();
+    ctx.moveTo(204.5, 73.5);
+    ctx.quadraticCurveTo(219, 69.5, 233, 73.5);
+    ctx.quadraticCurveTo(219, 76.5, 204.5, 73.5);
+    strokeCurrentPath("#f2c34b", INK, 1.4);
+
+    ctx.beginPath();
+    ctx.arc(216, 68, 3, 0, TAU);
+    strokeCurrentPath("#fff5c4", INK, 1.2);
+    ctx.beginPath();
+    ctx.arc(215.3, 67.3, 1.1, 0, TAU);
     ctx.fillStyle = "#ffffff";
-    ctx.fillRect(216, 68, 2, 2);
+    ctx.fill();
 
-    // 卷线器
-    ctx.fillStyle = "#1c2d3b";
-    ctx.fillRect(243, 81, 25, 19);
-    ctx.fillStyle = "#537c94";
-    ctx.fillRect(246, 84, 19, 13);
-    ctx.fillStyle = "#f4c441";
-    ctx.fillRect(249, 86, 13, 9);
-    ctx.fillStyle = "#ffe378";
-    ctx.fillRect(250, 87, 7, 2);
-    ctx.fillStyle = "#1c2d3b";
-    ctx.fillRect(253, 89, 5, 5);
-    ctx.fillStyle = "#d5e0e2";
-    ctx.fillRect(255, 90, 2, 2);
-    ctx.fillStyle = "#7d96a4";
-    ctx.fillRect(246, 96, 19, 3);
-    ctx.fillStyle = "#304757";
-    ctx.fillRect(246, 99, 4, 3);
-    ctx.fillRect(261, 99, 4, 3);
+    // 手绘卷线器
+    traceRoundedRect(242, 80, 26, 21, 5);
+    strokeCurrentPath("#4f8393", INK, 1.65);
+    traceRoundedRect(246, 83.5, 18, 13, 3.5);
+    strokeCurrentPath("#e7b743", INK, 1.25);
+    drawInkCircle(255, 90, 5.5, "#fff0b1", 1.25);
+    drawInkCircle(255, 90, 2, INK, 0);
+    ctx.beginPath();
+    ctx.moveTo(247, 101);
+    ctx.lineTo(247, 98);
+    ctx.moveTo(263, 101);
+    ctx.lineTo(263, 98);
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    ctx.restore();
   }
 
   function drawParticles() {
     particles.forEach((particle) => {
       ctx.globalAlpha = clamp(particle.life / particle.maxLife, 0, 1);
       ctx.fillStyle = particle.color;
-      ctx.fillRect(Math.round(particle.x), Math.round(particle.y), particle.size, particle.size);
+      ctx.beginPath();
+      ctx.ellipse(particle.x, particle.y, particle.size * 0.75, particle.size * 0.65, 0, 0, TAU);
+      ctx.fill();
     });
     ctx.globalAlpha = 1;
   }
@@ -1272,11 +1572,11 @@
       const x = Math.round(floater.x);
       const y = Math.round(floater.y);
       ctx.globalAlpha = Math.min(1, alpha * 2.2);
-      ctx.font = "bold 10px 'Courier New', monospace";
+      ctx.font = "900 11px 'Kaiti SC', 'Comic Sans MS', cursive";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      ctx.fillStyle = "#172a3a";
-      ctx.fillText(floater.text, x + 1, y + 1);
+      ctx.fillStyle = "#263840";
+      ctx.fillText(floater.text, x + 1, y + 1.2);
       ctx.fillStyle = floater.color;
       ctx.fillText(floater.text, x, y);
     });
@@ -1286,8 +1586,12 @@
   }
 
   function render() {
-    ctx.clearRect(0, 0, W, H);
     ctx.save();
+    ctx.setTransform(RENDER_SCALE, 0, 0, RENDER_SCALE, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    ctx.beginPath();
+    ctx.rect(0, 0, W, H);
+    ctx.clip();
 
     if (screenShake > 0) {
       const shakeX = Math.round((Math.random() * 2 - 1) * Math.min(3, screenShake));
@@ -1362,7 +1666,7 @@
   }
 
   dom.primaryButton.addEventListener("click", () => {
-    if (mode === "title" || mode === "win") {
+    if (mode === "win") {
       startNewGame();
     } else if (mode === "levelClear") {
       startNextLevel();
@@ -1385,6 +1689,14 @@
   dom.restartButton.addEventListener("click", retryLevel);
   dom.soundButton.addEventListener("click", toggleSound);
   dom.helpButton.addEventListener("click", toggleHelp);
+  dom.homeButton.addEventListener("click", goHome);
+  dom.homeStartButton.addEventListener("click", startNewGame);
+  dom.homeLearnButton.addEventListener("click", () => {
+    dom.homeHowTo.scrollIntoView({ behavior: "smooth", block: "center" });
+    dom.homeHowTo.classList.add("is-highlighted");
+    window.setTimeout(() => dom.homeHowTo.classList.remove("is-highlighted"), 1300);
+    playSound("ui");
+  });
 
   canvas.addEventListener("pointerdown", (event) => {
     if (mode !== "playing") return;
@@ -1404,6 +1716,15 @@
     if (mode === "help" && (event.code === "Escape" || event.code === "KeyP")) {
       event.preventDefault();
       closeHelp();
+      return;
+    }
+
+    if (mode === "home") {
+      if (event.code === "Enter" || event.code === "Space") {
+        if (event.target instanceof HTMLButtonElement) return;
+        event.preventDefault();
+        dom.homeStartButton.click();
+      }
       return;
     }
 
@@ -1436,8 +1757,11 @@
 
   updateSoundUi();
   setupLevel(1);
-  mode = "title";
-  renderOverlay("title");
+  mode = "home";
+  hideOverlay();
+  dom.homeScreen.hidden = false;
+  dom.gameScreen.hidden = true;
+  dom.homeButton.hidden = true;
   updateUi();
   render();
   window.requestAnimationFrame(frame);

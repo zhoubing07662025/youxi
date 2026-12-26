@@ -5,10 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta
       name="description"
-      content="一款暗色夜矿主题的像素风黄金矿工小游戏：摆动钩爪、抓取黄金、限时挑战六个矿场关卡。"
+      content="一款手绘纸本风格的黄金矿工小游戏：看准钩爪、抓取黄金，在六个矿场关卡里挑战限时目标。"
     />
-    <meta name="theme-color" content="#06101f" />
-    <title>黄金矿工 · Pixel Gold Rush</title>
+    <meta name="theme-color" content="#f6eedc" />
+    <title>黄金矿工 · 手绘矿场</title>
     <link rel="stylesheet" href="./styles.css" />
   </head>
   <body>
@@ -21,15 +21,19 @@
 
     <main class="page-shell">
       <header class="topbar">
-        <div class="brand" aria-label="黄金矿工 Pixel Gold Rush">
+        <div class="brand" aria-label="黄金矿工 手绘矿场">
           <span class="brand__pick" aria-hidden="true">⛏</span>
           <div>
-            <p class="brand__kicker">PIXEL GOLD RUSH</p>
+            <p class="brand__kicker">HAND-DRAWN GOLD RUSH</p>
             <h1>黄金矿工</h1>
           </div>
         </div>
 
         <div class="topbar__actions">
+          <button class="icon-button" id="homeButton" type="button" aria-label="返回首页" hidden>
+            <span aria-hidden="true">⌂</span>
+            <span class="icon-button__label">首页</span>
+          </button>
           <button class="icon-button" id="soundButton" type="button" aria-label="关闭音效" aria-pressed="true">
             <span id="soundIcon" aria-hidden="true">♪</span>
             <span class="icon-button__label" id="soundLabel">音效 开</span>
@@ -41,85 +45,230 @@
         </div>
       </header>
 
-      <section class="hud" aria-label="游戏状态">
-        <div class="hud-card hud-card--level">
-          <span class="hud-card__label">关卡</span>
-          <div class="hud-card__value"><strong id="levelValue">01</strong><span>/ 06</span></div>
-        </div>
-        <div class="hud-card hud-card--score" id="scoreCard">
-          <div class="hud-card__row">
-            <span class="hud-card__label">本关目标</span>
-            <span class="hud-card__sub"><strong id="levelScore">0</strong> / <span id="targetScore">280</span></span>
+      <section class="home-screen" id="homeScreen" aria-labelledby="homeTitle">
+        <div class="home-hero">
+          <div class="home-copy">
+            <p class="home-kicker"><span aria-hidden="true">✎</span> 手绘休闲小游戏</p>
+            <h2 id="homeTitle">甩出钩爪，<br /><span>挖一筐黄金。</span></h2>
+            <p class="home-lead">
+              看准摆动方向，按下按钮放下钩爪。金块越重，拉回来得越慢——在倒计时结束前装满你的小矿车。
+            </p>
+
+            <div class="home-actions">
+              <button class="paint-button paint-button--primary paint-button--hero" id="homeStartButton" type="button">
+                <span class="paint-button__icon" aria-hidden="true">▶</span>
+                <span>开始挖矿</span>
+              </button>
+              <button class="paint-button paint-button--ghost" id="homeLearnButton" type="button">先看怎么玩</button>
+            </div>
+
+            <div class="home-meta" aria-label="游戏特点">
+              <span><b>6</b> 个矿场关卡</span>
+              <span><b>9</b> 种矿物道具</span>
+              <span>键盘 / 触屏都能玩</span>
+            </div>
           </div>
-          <div class="pixel-progress" aria-hidden="true"><span id="scoreProgress"></span></div>
-        </div>
-        <div class="hud-card hud-card--total">
-          <span class="hud-card__label">累计奖金</span>
-          <div class="hud-card__value"><strong id="totalScore">0</strong><span>金币</span></div>
-        </div>
-        <div class="hud-card hud-card--time" id="timeCard">
-          <div class="hud-card__row">
-            <span class="hud-card__label">剩余时间</span>
-            <strong class="hud-card__time" id="timeValue">00:55</strong>
+
+          <div class="home-art-wrap">
+            <span class="paper-tape paper-tape--left" aria-hidden="true"></span>
+            <span class="paper-tape paper-tape--right" aria-hidden="true"></span>
+            <svg class="home-art" viewBox="0 0 520 420" role="img" aria-label="手绘矿工在蓝天下操作钩爪挖金块的插画">
+              <defs>
+                <filter id="handDrawn" x="-5%" y="-5%" width="110%" height="110%">
+                  <feTurbulence type="fractalNoise" baseFrequency="0.018" numOctaves="2" seed="9" result="noise" />
+                  <feDisplacementMap in="SourceGraphic" in2="noise" scale="3.2" xChannelSelector="R" yChannelSelector="G" />
+                </filter>
+                <linearGradient id="skyWash" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#74b9d8" />
+                  <stop offset="72%" stop-color="#b9e1eb" />
+                  <stop offset="100%" stop-color="#d8edf0" />
+                </linearGradient>
+                <linearGradient id="soilWash" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#c78957" />
+                  <stop offset="100%" stop-color="#80563e" />
+                </linearGradient>
+              </defs>
+
+              <g filter="url(#handDrawn)" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="10" y="10" width="500" height="400" rx="30" fill="#f7efd9" stroke="#263840" stroke-width="5" />
+                <path d="M14 118 Q14 16 118 14 H404 Q506 14 506 118 V246 H14 Z" fill="url(#skyWash)" stroke="#263840" stroke-width="4" />
+
+                <circle cx="438" cy="67" r="24" fill="#ffd56a" stroke="#263840" stroke-width="4" />
+                <path d="M438 25v-12M438 121v-12M396 67h-12M492 67h-12M408 37l-9-9M477 106l-9-9M468 37l9-9M399 106l-9-9" fill="none" stroke="#d37b2d" stroke-width="4" />
+
+                <path d="M65 102c3-23 33-31 46-15 12-21 52-19 56 9 23-6 40 8 39 25H57c-4-10 1-17 8-19Z" fill="#fbfaf2" stroke="#35515d" stroke-width="3.5" />
+                <path d="M236 74c4-17 25-22 35-10 12-17 40-11 42 9 17-4 29 6 28 19h-109c-2-9 1-15 4-18Z" fill="#fbfaf2" stroke="#35515d" stroke-width="3.5" />
+                <path d="M82 119c24-24 64-26 91 1M337 112c26-22 67-19 91 5" fill="none" stroke="#4d8e76" stroke-width="10" opacity="0.85" />
+
+                <path d="M14 246 Q104 211 190 233 T365 224 T506 238 V409 H14 Z" fill="url(#soilWash)" stroke="#263840" stroke-width="4" />
+                <path d="M14 247 Q100 221 174 235 T330 239 T506 228" fill="none" stroke="#557e48" stroke-width="15" />
+                <path d="M15 246 Q104 221 176 235 T333 239 T505 228" fill="none" stroke="#2f5941" stroke-width="3" />
+                <path d="M45 293q35-12 73 0M245 317q46-14 88 0M394 356q31-10 69 0M76 380q29-10 57 0" fill="none" stroke="#6f4938" stroke-width="3" opacity="0.5" />
+                <path d="M73 269l17 3m-9 9l16 1M204 354l22 2m-15 8l16 2M358 273l14 2M448 343l20 1" fill="none" stroke="#ead3a6" stroke-width="3" opacity="0.55" />
+
+                <ellipse cx="286" cy="242" rx="67" ry="9" fill="#233a3b" opacity="0.18" />
+                <path d="M240 228l-8 20M286 228l8 20" fill="none" stroke="#2e4960" stroke-width="16" />
+                <path d="M221 247q11-8 23 0v10h-27q-2-7 4-10ZM279 247q11-8 23 0l4 10h-27Z" fill="#25333d" stroke="#263840" stroke-width="3" />
+                <path d="M242 180q21-15 44 0l7 47q-29 13-58 0Z" fill="#e66d4b" stroke="#263840" stroke-width="4" />
+                <path d="M250 180l-2 43h31l-4-43M250 197h29" fill="none" stroke="#326a8b" stroke-width="10" />
+                <path d="M286 185q27 4 42 0" fill="none" stroke="#e66d4b" stroke-width="12" />
+                <circle cx="327" cy="185" r="8" fill="#f1b58a" stroke="#263840" stroke-width="3.5" />
+
+                <circle cx="264" cy="158" r="24" fill="#f3bc91" stroke="#263840" stroke-width="4" />
+                <path d="M242 151q3-30 25-30q22 1 25 29l-9-2q-4-16-18-16q-13 0-17 20Z" fill="#f4c34b" stroke="#263840" stroke-width="4" />
+                <path d="M236 151q29-7 58 1" fill="none" stroke="#263840" stroke-width="8" />
+                <circle cx="265" cy="139" r="6" fill="#fff6c7" stroke="#263840" stroke-width="3" />
+                <circle cx="255" cy="158" r="2.6" fill="#23333c" />
+                <circle cx="274" cy="158" r="2.6" fill="#23333c" />
+                <path d="M267 162q6 3 1 7" fill="none" stroke="#263840" stroke-width="2.5" />
+                <path d="M244 168q18 9 36 0q-3 12-18 12q-14-1-18-12Z" fill="#fffaf0" stroke="#263840" stroke-width="3" />
+                <path d="M257 171h13" fill="none" stroke="#fffaf0" stroke-width="7" />
+
+                <rect x="309" y="169" width="48" height="45" rx="9" fill="#4f8291" stroke="#263840" stroke-width="4" />
+                <circle cx="333" cy="191" r="14" fill="#f2bf45" stroke="#263840" stroke-width="4" />
+                <circle cx="333" cy="191" r="5" fill="#263840" />
+                <path d="M333 205v15" fill="none" stroke="#263840" stroke-width="3" />
+
+                <path d="M333 220c-8 47-42 82-19 124" fill="none" stroke="#263840" stroke-width="5" />
+                <path d="M333 220c-8 47-42 82-19 124" fill="none" stroke="#f5ead1" stroke-width="2.5" />
+                <path d="M312 342q-19 8-20 27q1 13 17 12M315 342q18 7 21 24q1 12-14 15M309 344l5 43" fill="none" stroke="#263840" stroke-width="6" />
+                <path d="M312 342q-19 8-20 27q1 13 17 12M315 342q18 7 21 24q1 12-14 15" fill="none" stroke="#b9c6c7" stroke-width="2.5" />
+
+                <path d="M92 305q8-27 34-24q21-18 44 3q27 2 26 29q-15 23-46 19q-34 10-58-6-8-9 0-21Z" fill="#f2b742" stroke="#263840" stroke-width="4" />
+                <path d="M117 292q12-8 23 1M147 308q12 8 20 0" fill="none" stroke="#ffe990" stroke-width="6" />
+                <path d="M162 349q25-14 44 2l4 30q-24 15-52 2Z" fill="#e99c35" stroke="#263840" stroke-width="3.5" />
+                <path d="M175 356q10-5 19 2" fill="none" stroke="#ffe48a" stroke-width="5" />
+
+                <path d="M411 319l25-10l25 22l-18 29l-34-7Z" fill="#71c8d8" stroke="#263840" stroke-width="3.5" />
+                <path d="M411 319l19 15l-6 26M430 334l31-3M436 311l13 23" fill="none" stroke="#284f63" stroke-width="2.5" />
+
+                <path d="M218 371q25-15 49 1l7 29q-29 14-62 1Z" fill="#9c5876" stroke="#263840" stroke-width="3.5" />
+                <path d="M233 370q9-20 18 0M226 367h32" fill="none" stroke="#4a303c" stroke-width="5" />
+                <text x="242" y="394" fill="#ffe28a" stroke="#4a303c" stroke-width="1.5" font-size="23" font-weight="900" text-anchor="middle">?</text>
+
+                <path d="M367 397l8-23l32-5l10 27Z" fill="#d95643" stroke="#263840" stroke-width="3.5" />
+                <path d="M382 378v24M394 376l5 25M405 377q10-12 4-18" fill="none" stroke="#4a2b2f" stroke-width="3" />
+                <path d="M90 355l7 4m4-13l3 7M371 298l6-4M192 301l4-7M443 285l7 3" fill="none" stroke="#fff0b1" stroke-width="3" />
+              </g>
+            </svg>
+            <p class="home-art-note">“看准了再放钩，别让大石头耽误功夫！”</p>
           </div>
-          <div class="pixel-progress pixel-progress--time" aria-hidden="true"><span id="timeProgress"></span></div>
         </div>
-      </section>
 
-      <section class="game-frame" aria-label="黄金矿工游戏区域">
-        <div class="game-stage" id="gameStage">
-          <canvas
-            id="gameCanvas"
-            width="480"
-            height="270"
-            aria-label="像素风黄金矿工游戏画面。按空格键或点击画面放下钩爪。"
-          >
-            你的浏览器不支持 Canvas，请更换现代浏览器后重试。
-          </canvas>
-
-          <div class="toast" id="toast" role="status" aria-live="polite"></div>
-
-          <div class="overlay" id="overlay">
-            <section class="overlay-card" role="dialog" aria-modal="true" aria-labelledby="overlayTitle">
-              <p class="overlay-card__eyebrow" id="overlayEyebrow">PIXEL GOLD RUSH</p>
-              <h2 id="overlayTitle">黄金矿工</h2>
-              <p class="overlay-card__text" id="overlayText">
-                看准钩爪摆动的角度，一钩挖出闪亮黄金。限时内达到本关目标分数即可过关。
-              </p>
-              <div class="overlay-stats" id="overlayStats" hidden></div>
-              <div class="overlay-actions">
-                <button class="pixel-button pixel-button--primary" id="primaryButton" type="button">开始挖矿</button>
-                <button class="pixel-button pixel-button--ghost" id="secondaryButton" type="button" hidden>从头开始</button>
+        <section class="home-how-to" id="homeHowTo" aria-labelledby="howToTitle">
+          <div class="home-section-title">
+            <span aria-hidden="true">01—03</span>
+            <h3 id="howToTitle">三步就能开挖</h3>
+          </div>
+          <div class="home-steps">
+            <article class="home-step">
+              <span class="home-step__number">1</span>
+              <div>
+                <h4>看摆动</h4>
+                <p>钩爪会左右摇摆，观察它的角度，提前半拍做决定。</p>
               </div>
-              <p class="overlay-card__hint" id="overlayHint">空格 / 点击画面放钩 · P 暂停 · M 音效</p>
-            </section>
+            </article>
+            <article class="home-step">
+              <span class="home-step__number">2</span>
+              <div>
+                <h4>放钩抓</h4>
+                <p>按空格键、点击画面或点「放钩」，钩爪会自动抓住碰到的物品。</p>
+              </div>
+            </article>
+            <article class="home-step">
+              <span class="home-step__number">3</span>
+              <div>
+                <h4>达标过关</h4>
+                <p>金块和钻石换金币，越重回收越慢；时间结束前达到目标即可过关。</p>
+              </div>
+            </article>
           </div>
-        </div>
+        </section>
 
-        <div class="control-bar">
-          <button class="pixel-button pixel-button--launch" id="launchButton" type="button" disabled>
-            <span class="launch-icon" aria-hidden="true">⌄</span>
-            <span id="launchLabel">开始游戏后放钩</span>
-            <kbd>空格</kbd>
-          </button>
-          <div class="control-bar__secondary">
-            <button class="pixel-button pixel-button--small" id="pauseButton" type="button" disabled>
-              <span aria-hidden="true">Ⅱ</span>
-              <span id="pauseLabel">暂停</span>
-            </button>
-            <button class="pixel-button pixel-button--small" id="restartButton" type="button" disabled>
-              <span aria-hidden="true">↻</span>
-              <span>重开本关</span>
-            </button>
-          </div>
-        </div>
+        <p class="home-footnote">准备好小矿车了吗？点一下开始，矿场马上开工。</p>
       </section>
 
-      <footer class="tips" aria-label="玩法提示">
-        <span><i class="tip-dot tip-dot--gold"></i>金块越大，分数越高，回收也越慢</span>
-        <span><i class="tip-dot tip-dot--cyan"></i>钻石最值钱，重量却很轻</span>
-        <span><i class="tip-dot tip-dot--red"></i>抓炸药会获得奖金并触发震动</span>
-      </footer>
+      <section class="game-screen" id="gameScreen" aria-label="黄金矿工游戏" hidden>
+        <section class="hud" aria-label="游戏状态">
+          <div class="hud-card hud-card--level">
+            <span class="hud-card__label">关卡</span>
+            <div class="hud-card__value"><strong id="levelValue">01</strong><span>/ 06</span></div>
+          </div>
+          <div class="hud-card hud-card--score" id="scoreCard">
+            <div class="hud-card__row">
+              <span class="hud-card__label">本关目标</span>
+              <span class="hud-card__sub"><strong id="levelScore">0</strong> / <span id="targetScore">280</span></span>
+            </div>
+            <div class="pixel-progress" aria-hidden="true"><span id="scoreProgress"></span></div>
+          </div>
+          <div class="hud-card hud-card--total">
+            <span class="hud-card__label">累计奖金</span>
+            <div class="hud-card__value"><strong id="totalScore">0</strong><span>金币</span></div>
+          </div>
+          <div class="hud-card hud-card--time" id="timeCard">
+            <div class="hud-card__row">
+              <span class="hud-card__label">剩余时间</span>
+              <strong class="hud-card__time" id="timeValue">00:55</strong>
+            </div>
+            <div class="pixel-progress pixel-progress--time" aria-hidden="true"><span id="timeProgress"></span></div>
+          </div>
+        </section>
+
+        <section class="game-frame" aria-label="黄金矿工游戏区域">
+          <div class="game-stage" id="gameStage">
+            <canvas
+              id="gameCanvas"
+              width="960"
+              height="540"
+              aria-label="手绘风格黄金矿工游戏画面。按空格键或点击画面放下钩爪。"
+            >
+              你的浏览器不支持 Canvas，请更换现代浏览器后重试。
+            </canvas>
+
+            <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+            <div class="overlay" id="overlay" hidden>
+              <section class="overlay-card" role="dialog" aria-modal="true" aria-labelledby="overlayTitle">
+                <p class="overlay-card__eyebrow" id="overlayEyebrow">HAND-DRAWN GOLD RUSH</p>
+                <h2 id="overlayTitle">黄金矿工</h2>
+                <p class="overlay-card__text" id="overlayText">
+                  看准钩爪摆动的角度，一钩挖出闪亮黄金。限时内达到本关目标分数即可过关。
+                </p>
+                <div class="overlay-stats" id="overlayStats" hidden></div>
+                <div class="overlay-actions">
+                  <button class="paint-button paint-button--primary" id="primaryButton" type="button">开始挖矿</button>
+                  <button class="paint-button paint-button--ghost" id="secondaryButton" type="button" hidden>从头开始</button>
+                </div>
+                <p class="overlay-card__hint" id="overlayHint">空格 / 点击画面放钩 · P 暂停 · M 音效</p>
+              </section>
+            </div>
+          </div>
+
+          <div class="control-bar">
+            <button class="paint-button paint-button--launch" id="launchButton" type="button" disabled>
+              <span class="launch-icon" aria-hidden="true">⌄</span>
+              <span id="launchLabel">开始游戏后放钩</span>
+              <kbd>空格</kbd>
+            </button>
+            <div class="control-bar__secondary">
+              <button class="paint-button paint-button--small" id="pauseButton" type="button" disabled>
+                <span aria-hidden="true">Ⅱ</span>
+                <span id="pauseLabel">暂停</span>
+              </button>
+              <button class="paint-button paint-button--small" id="restartButton" type="button" disabled>
+                <span aria-hidden="true">↻</span>
+                <span>重开本关</span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <footer class="tips" aria-label="玩法提示">
+          <span><i class="tip-dot tip-dot--gold"></i>金块越大，分数越高，回收也越慢</span>
+          <span><i class="tip-dot tip-dot--cyan"></i>钻石最值钱，重量却很轻</span>
+          <span><i class="tip-dot tip-dot--red"></i>抓炸药会获得奖金并触发震动</span>
+        </footer>
+      </section>
 
       <p class="sr-only" id="liveStatus" aria-live="polite"></p>
     </main>
