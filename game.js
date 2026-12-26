@@ -185,26 +185,41 @@
   };
 
   const SKY_BANDS = [
-    "#3695e8",
-    "#3f9ff0",
-    "#49a9f4",
-    "#55b4f8",
-    "#63c0fb",
-    "#73cbfd",
-    "#84d6ff",
-    "#96deff",
-    "#a8e6ff",
-    "#b9edff",
-    "#c8f2ff",
+    "#06101f",
+    "#091729",
+    "#0c1e34",
+    "#10263e",
+    "#142e47",
+    "#193650",
+    "#1e3e57",
+    "#24465d",
+    "#2b4e63",
+    "#325669",
+    "#385d6e",
   ];
 
   const clouds = [
     { x: 30, y: 23, unit: 2, speed: 3.2 },
     { x: 148, y: 12, unit: 2, speed: 2.1 },
     { x: 302, y: 31, unit: 3, speed: 4.2 },
-    { x: 425, y: 12, unit: 2, speed: 2.6 },
+    { x: 335, y: 5, unit: 2, speed: 2.6 },
     { x: 520, y: 43, unit: 2, speed: 3.5 },
   ];
+
+  const starRandom = mulberry32(0x57a75);
+  const stars = Array.from({ length: 54 }, () => {
+    const x = 6 + Math.floor(starRandom() * (W - 12));
+    let y = 5 + Math.floor(starRandom() * 54);
+    if (x > 402 && x < 462 && y < 42) y = 48 + Math.floor(starRandom() * 10);
+    return {
+      x,
+      y,
+      size: starRandom() > 0.82 ? 2 : 1,
+      phase: starRandom() * TAU,
+      speed: 1.2 + starRandom() * 2.2,
+      color: starRandom() > 0.72 ? "#fff1bd" : "#cfe5ff",
+    };
+  });
 
   let mode = "title";
   let helpReturnMode = "title";
@@ -255,7 +270,7 @@
       y: 108 + Math.floor(soilRandom() * (H - 112)),
       w: 2 + Math.floor(soilRandom() * 5),
       h: 1 + Math.floor(soilRandom() * 2),
-      color: light ? "rgba(248, 169, 98, 0.14)" : "rgba(38, 18, 20, 0.2)",
+      color: light ? "rgba(226, 164, 106, 0.12)" : "rgba(2, 7, 13, 0.34)",
     };
   });
 
@@ -943,13 +958,13 @@
     const y = Math.round(cloud.y);
     const u = cloud.unit;
 
-    ctx.fillStyle = "#b8e8ff";
+    ctx.fillStyle = "#3d6687";
     ctx.fillRect(x - 11 * u, y + 2 * u, 27 * u, 3 * u);
     ctx.fillRect(x - 15 * u, y + u, 36 * u, 2 * u);
     ctx.fillRect(x - 7 * u, y - 2 * u, 9 * u, 2 * u);
     ctx.fillRect(x + 3 * u, y - 4 * u, 9 * u, 3 * u);
 
-    ctx.fillStyle = "#ffffff";
+    ctx.fillStyle = "#aec7df";
     ctx.fillRect(x - 14 * u, y, 30 * u, 3 * u);
     ctx.fillRect(x - 9 * u, y - u, 15 * u, 2 * u);
     ctx.fillRect(x - u, y - 4 * u, 9 * u, 6 * u);
@@ -957,7 +972,10 @@
     ctx.fillRect(x + 14 * u, y, 5 * u, 2 * u);
     ctx.fillRect(x - 16 * u, y + 2 * u, 8 * u, u);
 
-    ctx.fillStyle = "#eefaff";
+    ctx.fillStyle = "#d9e9f8";
+    ctx.fillRect(x - 11 * u, y - 2 * u, 7 * u, 2 * u);
+    ctx.fillRect(x + 10 * u, y - 3 * u, 5 * u, 2 * u);
+    ctx.fillStyle = "#7fa3c2";
     ctx.fillRect(x - 7 * u, y + 3 * u, 21 * u, u);
   }
 
@@ -968,24 +986,36 @@
       ctx.fillRect(0, index * bandHeight, W, bandHeight + 1);
     });
 
-    // 像素太阳
-    ctx.fillStyle = "#ffdd66";
-    const sunRays = [
-      [431, 4, 4, 6],
-      [431, 34, 4, 6],
-      [412, 20, 6, 4],
-      [448, 20, 6, 4],
-      [417, 8, 5, 5],
-      [445, 30, 5, 5],
-      [445, 9, 5, 5],
-      [417, 31, 5, 5],
-    ];
-    sunRays.forEach((rect) => ctx.fillRect(...rect));
-    ctx.fillStyle = "#ffe985";
-    ctx.fillRect(422, 14, 22, 16);
-    ctx.fillRect(418, 18, 30, 8);
-    ctx.fillStyle = "#fff2a6";
-    ctx.fillRect(424, 14, 12, 6);
+    // 夜空星点：逐颗改变透明度，形成轻微的像素闪烁。
+    stars.forEach((star) => {
+      const glow = 0.42 + (Math.sin(cloudTime * star.speed + star.phase) + 1) * 0.29;
+      ctx.globalAlpha = glow;
+      ctx.fillStyle = star.color;
+      ctx.fillRect(star.x, star.y, star.size, star.size);
+      if (star.size === 2) {
+        ctx.fillRect(star.x - 1, star.y + 1, 1, 1);
+        ctx.fillRect(star.x + 2, star.y, 1, 1);
+      }
+    });
+    ctx.globalAlpha = 1;
+
+    // 冷色像素月亮与柔和的方形月晕。
+    ctx.fillStyle = "rgba(137, 184, 220, 0.1)";
+    ctx.fillRect(414, 8, 36, 30);
+    ctx.fillRect(418, 4, 28, 40);
+    ctx.fillStyle = "#8ea9c1";
+    ctx.fillRect(421, 12, 24, 22);
+    ctx.fillRect(417, 17, 32, 12);
+    ctx.fillStyle = "#d7e8f8";
+    ctx.fillRect(422, 11, 22, 22);
+    ctx.fillRect(418, 16, 30, 12);
+    ctx.fillStyle = "#f5f9ff";
+    ctx.fillRect(422, 12, 10, 7);
+    ctx.fillRect(420, 17, 5, 5);
+    ctx.fillStyle = "#9cb6cf";
+    ctx.fillRect(438, 14, 4, 4);
+    ctx.fillRect(432, 25, 6, 3);
+    ctx.fillRect(441, 22, 3, 3);
 
     clouds.forEach(drawCloud);
 
@@ -993,28 +1023,28 @@
     for (let x = 0; x < W; x += 6) {
       const farHeight = 10 + Math.sin(x * 0.022 + 0.7) * 7 + Math.sin(x * 0.057) * 3;
       const far = Math.max(5, Math.round(farHeight / 2) * 2);
-      ctx.fillStyle = "#65b66f";
+      ctx.fillStyle = "#173d4b";
       ctx.fillRect(x, GROUND_Y - far, 6, far);
-      ctx.fillStyle = "#76c57a";
+      ctx.fillStyle = "#2b5a68";
       ctx.fillRect(x, GROUND_Y - far, 3, 2);
 
       const nearHeight = 5 + Math.sin(x * 0.035 + 4.2) * 4;
       const near = Math.max(3, Math.round(nearHeight / 2) * 2);
-      ctx.fillStyle = "#439a59";
+      ctx.fillStyle = "#102e3d";
       ctx.fillRect(x, GROUND_Y - near, 6, near);
     }
   }
 
   function drawUnderground() {
-    ctx.fillStyle = "#7d4b32";
+    ctx.fillStyle = "#3b2928";
     ctx.fillRect(0, GROUND_Y + 2, W, H - GROUND_Y);
 
     const layers = [
-      { y: 106, h: 36, color: "#7d4b32", edge: "#935a3a" },
-      { y: 142, h: 38, color: "#70422e", edge: "#845238" },
-      { y: 180, h: 38, color: "#633829", edge: "#754632" },
-      { y: 218, h: 36, color: "#552f25", edge: "#663a2b" },
-      { y: 254, h: 16, color: "#43251f", edge: "#573027" },
+      { y: 106, h: 36, color: "#3b2928", edge: "#523736" },
+      { y: 142, h: 38, color: "#332225", edge: "#472f30" },
+      { y: 180, h: 38, color: "#2b1d22", edge: "#3b282b" },
+      { y: 218, h: 36, color: "#23181e", edge: "#322227" },
+      { y: 254, h: 16, color: "#181218", edge: "#261b22" },
     ];
 
     layers.forEach((layer, index) => {
@@ -1023,13 +1053,13 @@
       ctx.fillStyle = layer.edge;
       ctx.fillRect(0, layer.y, W, 2);
       if (index % 2 === 0) {
-        ctx.fillStyle = "rgba(25, 12, 15, 0.13)";
+        ctx.fillStyle = "rgba(2, 7, 13, 0.26)";
         ctx.fillRect(0, layer.y + layer.h - 2, W, 2);
       }
     });
 
     soilCracks.forEach((crack) => {
-      ctx.fillStyle = "rgba(30, 15, 17, 0.17)";
+      ctx.fillStyle = "rgba(2, 7, 13, 0.34)";
       ctx.fillRect(crack.x, crack.y, crack.w, 2);
       ctx.fillRect(crack.x + Math.floor(crack.w * 0.55), crack.y + 2, Math.floor(crack.w * 0.45), 2);
     });
@@ -1040,16 +1070,16 @@
     });
 
     // 顶部草皮与土壤边缘
-    ctx.fillStyle = "#3b8b50";
+    ctx.fillStyle = "#1d4b46";
     ctx.fillRect(0, GROUND_Y, W, 4);
-    ctx.fillStyle = "#68bd5e";
+    ctx.fillStyle = "#38766b";
     for (let x = 0; x < W; x += 8) {
       ctx.fillRect(x, GROUND_Y - 1, 5, 2);
       if ((x / 8) % 3 === 0) ctx.fillRect(x + 2, GROUND_Y - 3, 2, 2);
     }
-    ctx.fillStyle = "#44271f";
+    ctx.fillStyle = "#171017";
     ctx.fillRect(0, GROUND_Y + 4, W, 3);
-    ctx.fillStyle = "#2d1c1d";
+    ctx.fillStyle = "#070c13";
     ctx.fillRect(0, GROUND_Y + 4, 5, H - GROUND_Y);
     ctx.fillRect(W - 5, GROUND_Y + 4, 5, H - GROUND_Y);
   }
@@ -1107,8 +1137,8 @@
     const nx = dy;
     const ny = -dx;
 
-    drawPixelLine(ANCHOR_X + 1, ANCHOR_Y + 1, hook.x + 1, hook.y + 1, "#5a4031", 2);
-    drawPixelLine(ANCHOR_X, ANCHOR_Y, hook.x, hook.y, "#eadbb9", 2);
+    drawPixelLine(ANCHOR_X + 1, ANCHOR_Y + 1, hook.x + 1, hook.y + 1, "#030810", 2);
+    drawPixelLine(ANCHOR_X, ANCHOR_Y, hook.x, hook.y, "#dce3d7", 2);
 
     if (rope.caught) {
       drawObject(rope.caught, hook.x + dx * 3, hook.y + dy * 3);
@@ -1121,12 +1151,12 @@
     const rightX = baseX - nx * 4;
     const rightY = baseY - ny * 4;
 
-    drawPixelLine(baseX, baseY, leftX, leftY, "#1c2d3b", 3);
-    drawPixelLine(baseX, baseY, rightX, rightY, "#1c2d3b", 3);
-    drawPixelLine(leftX, leftY, leftX + dx * 3, leftY + dy * 3, "#1c2d3b", 3);
-    drawPixelLine(rightX, rightY, rightX + dx * 3, rightY + dy * 3, "#1c2d3b", 3);
+    drawPixelLine(baseX, baseY, leftX, leftY, "#4d687b", 3);
+    drawPixelLine(baseX, baseY, rightX, rightY, "#4d687b", 3);
+    drawPixelLine(leftX, leftY, leftX + dx * 3, leftY + dy * 3, "#4d687b", 3);
+    drawPixelLine(rightX, rightY, rightX + dx * 3, rightY + dy * 3, "#4d687b", 3);
 
-    ctx.fillStyle = "#cbd8dd";
+    ctx.fillStyle = "#e1ebf0";
     ctx.fillRect(Math.round(baseX) - 2, Math.round(baseY) - 2, 3, 3);
     ctx.fillRect(Math.round(leftX + dx * 2) - 1, Math.round(leftY + dy * 2) - 1, 2, 2);
     ctx.fillRect(Math.round(rightX + dx * 2) - 1, Math.round(rightY + dy * 2) - 1, 2, 2);

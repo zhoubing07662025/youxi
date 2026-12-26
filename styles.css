@@ -1,19 +1,23 @@
 :root {
-  --sky-top: #3c98ea;
-  --sky-mid: #5bb9f8;
-  --sky-bottom: #b8efff;
-  --ink: #172a3a;
-  --ink-soft: #35506a;
-  --cream: #fff7dc;
-  --paper: #f8e8bd;
-  --paper-dark: #d5ae6a;
+  --sky-top: #040914;
+  --sky-mid: #0a1627;
+  --sky-bottom: #123449;
+  --ink: #050b13;
+  --ink-soft: #91a7bf;
+  --text: #eef5ff;
+  --muted: #91a7bf;
+  --cream: #111f31;
+  --panel: #111f31;
+  --panel-light: #192c42;
+  --paper: #091421;
+  --paper-dark: #29465f;
   --gold: #ffc83d;
   --gold-light: #ffe984;
   --gold-dark: #df7f1f;
   --brick: #d9563e;
   --green: #38a169;
   --cyan: #58e4ed;
-  --shadow: rgba(17, 43, 70, 0.28);
+  --shadow: rgba(0, 0, 0, 0.46);
 }
 
 * {
@@ -33,11 +37,13 @@ body {
   min-height: 100vh;
   margin: 0;
   overflow-x: hidden;
-  color: var(--ink);
+  color: var(--text);
   font-family: "Courier New", "PingFang SC", "Microsoft YaHei", monospace;
   background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0) 0 54%, rgba(137, 213, 103, 0.22) 72%, rgba(66, 151, 73, 0.55) 100%),
-    linear-gradient(180deg, var(--sky-top) 0%, var(--sky-mid) 56%, var(--sky-bottom) 100%);
+    radial-gradient(circle at 78% 12%, rgba(117, 170, 202, 0.16) 0 4%, transparent 4.2%),
+    radial-gradient(circle at 18% 24%, rgba(73, 123, 164, 0.14) 0 2%, transparent 2.2%),
+    linear-gradient(180deg, rgba(4, 12, 24, 0) 0 48%, rgba(18, 67, 69, 0.42) 76%, rgba(7, 29, 36, 0.88) 100%),
+    linear-gradient(180deg, var(--sky-top) 0%, var(--sky-mid) 52%, var(--sky-bottom) 100%);
   -webkit-font-smoothing: none;
 }
 
@@ -46,7 +52,7 @@ button {
 }
 
 button:focus-visible {
-  outline: 3px solid #ffffff;
+  outline: 3px solid #ffe984;
   outline-offset: 4px;
 }
 
@@ -74,12 +80,12 @@ button:focus-visible {
   position: absolute;
   width: 76px;
   height: 24px;
-  background: rgba(255, 255, 255, 0.72);
+  background: rgba(203, 226, 246, 0.2);
   box-shadow:
-    22px -14px 0 0 rgba(255, 255, 255, 0.72),
-    52px -8px 0 0 rgba(255, 255, 255, 0.72),
-    -18px 4px 0 -4px rgba(180, 231, 255, 0.75),
-    30px 2px 0 2px rgba(201, 239, 255, 0.7);
+    22px -14px 0 0 rgba(203, 226, 246, 0.2),
+    52px -8px 0 0 rgba(203, 226, 246, 0.2),
+    -18px 4px 0 -4px rgba(86, 139, 181, 0.24),
+    30px 2px 0 2px rgba(135, 181, 216, 0.18);
   image-rendering: pixelated;
   animation: cloud-drift 38s linear infinite;
 }
@@ -144,8 +150,8 @@ button:focus-visible {
   display: flex;
   align-items: center;
   gap: 11px;
-  color: #ffffff;
-  text-shadow: 3px 3px 0 rgba(23, 42, 58, 0.28);
+  color: var(--text);
+  text-shadow: 3px 3px 0 #02060c;
 }
 
 .brand__pick {
@@ -158,7 +164,7 @@ button:focus-visible {
   line-height: 1;
   background: var(--gold);
   border: 3px solid var(--ink);
-  box-shadow: 0 0 0 3px #ffffff, 5px 5px 0 3px rgba(23, 42, 58, 0.22);
+  box-shadow: 0 0 0 3px #afc4db, 5px 5px 0 3px rgba(0, 0, 0, 0.42);
   text-shadow: none;
 }
 
@@ -174,7 +180,7 @@ button:focus-visible {
   font-size: clamp(24px, 4vw, 34px);
   line-height: 1;
   letter-spacing: 0.08em;
-  -webkit-text-stroke: 1px rgba(23, 42, 58, 0.35);
+  -webkit-text-stroke: 1px rgba(170, 204, 231, 0.22);
 }
 
 .topbar__actions {
@@ -188,28 +194,28 @@ button:focus-visible {
   align-items: center;
   gap: 6px;
   padding: 6px 11px;
-  color: var(--ink);
+  color: var(--text);
   font-size: 12px;
   font-weight: 900;
   cursor: pointer;
-  background: var(--cream);
+  background: var(--panel);
   border: 3px solid var(--ink);
-  box-shadow: 3px 3px 0 rgba(23, 42, 58, 0.3);
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.48);
   transition: translate 90ms ease, box-shadow 90ms ease, background 90ms ease;
 }
 
 .icon-button:hover {
-  background: #ffffff;
+  background: var(--panel-light);
 }
 
 .icon-button:active {
   translate: 3px 3px;
-  box-shadow: 0 0 0 rgba(23, 42, 58, 0.3);
+  box-shadow: 0 0 0 rgba(0, 0, 0, 0.48);
 }
 
 .icon-button[aria-pressed="false"] {
-  color: var(--ink-soft);
-  background: #d9e5ec;
+  color: var(--muted);
+  background: #09131f;
 }
 
 .hud {
@@ -223,26 +229,26 @@ button:focus-visible {
   min-width: 0;
   min-height: 60px;
   padding: 9px 12px 8px;
-  background: var(--cream);
+  background: var(--panel);
   border: 3px solid var(--ink);
-  box-shadow: 4px 4px 0 rgba(23, 42, 58, 0.24);
+  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.42);
 }
 
 .hud-card--score {
-  background: #fff0bd;
+  background: #17283b;
 }
 
 .hud-card--score.is-reached {
-  background: #d9f6bc;
+  background: #17372f;
 }
 
 .hud-card--time.is-urgent {
-  background: #ffd4c7;
+  background: #4a2026;
   animation: urgent-pulse 0.7s steps(2, end) infinite;
 }
 
 @keyframes urgent-pulse {
-  50% { background: #fff0bd; }
+  50% { background: #32171e; }
 }
 
 .hud-card__row {
@@ -255,7 +261,7 @@ button:focus-visible {
 .hud-card__label {
   display: block;
   overflow: hidden;
-  color: var(--ink-soft);
+  color: var(--muted);
   font-size: 10px;
   font-weight: 900;
   letter-spacing: 0.08em;
@@ -273,7 +279,7 @@ button:focus-visible {
 
 .hud-card__value strong,
 .hud-card__time {
-  color: var(--ink);
+  color: var(--text);
   font-size: 23px;
   font-weight: 900;
   line-height: 1;
@@ -282,13 +288,13 @@ button:focus-visible {
 
 .hud-card__value span,
 .hud-card__sub {
-  color: var(--ink-soft);
+  color: var(--muted);
   font-size: 11px;
   font-weight: 900;
 }
 
 .hud-card__sub strong {
-  color: var(--ink);
+  color: var(--text);
   font-size: 15px;
 }
 
@@ -296,7 +302,7 @@ button:focus-visible {
   height: 9px;
   margin-top: 7px;
   overflow: hidden;
-  background: #c9b47f;
+  background: #07101b;
   border: 2px solid var(--ink);
 }
 
@@ -321,14 +327,14 @@ button:focus-visible {
   padding: 7px;
   background: var(--paper);
   border: 4px solid var(--ink);
-  box-shadow: 7px 8px 0 rgba(23, 42, 58, 0.26);
+  box-shadow: 7px 8px 0 rgba(0, 0, 0, 0.5);
 }
 
 .game-stage {
   position: relative;
   overflow: hidden;
   aspect-ratio: 16 / 9;
-  background: #55b5f7;
+  background: #071426;
   border: 3px solid var(--ink);
   touch-action: manipulation;
 }
@@ -355,7 +361,7 @@ button:focus-visible {
   pointer-events: none;
   background: var(--gold-light);
   border: 3px solid var(--ink);
-  box-shadow: 3px 3px 0 rgba(23, 42, 58, 0.32);
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.55);
   opacity: 0;
   transform: translate(-50%, -12px);
   transition: opacity 160ms steps(3, end), transform 160ms steps(3, end);
@@ -373,7 +379,7 @@ button:focus-visible {
   display: grid;
   padding: 18px;
   place-items: center;
-  background: rgba(14, 47, 72, 0.34);
+  background: rgba(2, 7, 14, 0.7);
   backdrop-filter: blur(1.5px);
 }
 
@@ -390,7 +396,7 @@ button:focus-visible {
   box-shadow:
     0 0 0 4px var(--paper-dark),
     0 0 0 7px var(--ink),
-    9px 11px 0 7px rgba(15, 38, 59, 0.34);
+    9px 11px 0 7px rgba(0, 0, 0, 0.52);
   animation: card-enter 220ms steps(4, end);
 }
 
@@ -401,7 +407,7 @@ button:focus-visible {
 
 .overlay-card__eyebrow {
   margin: 0 0 7px;
-  color: var(--gold-dark);
+  color: var(--gold);
   font-size: clamp(9px, 1.4vw, 11px);
   font-weight: 900;
   letter-spacing: 0.16em;
@@ -409,17 +415,17 @@ button:focus-visible {
 
 .overlay-card h2 {
   margin: 0;
-  color: var(--ink);
+  color: var(--text);
   font-size: clamp(25px, 5vw, 40px);
   line-height: 1.05;
   letter-spacing: 0.06em;
-  text-shadow: 3px 3px 0 var(--gold);
+  text-shadow: 3px 3px 0 #8a5319;
 }
 
 .overlay-card__text {
   max-width: 350px;
   margin: 12px auto 0;
-  color: var(--ink-soft);
+  color: #b4c4d7;
   font-size: clamp(12px, 2vw, 14px);
   font-weight: 700;
   line-height: 1.65;
@@ -438,19 +444,20 @@ button:focus-visible {
 
 .overlay-stat {
   padding: 7px 4px;
-  background: #fff9e8;
+  background: #0b1726;
   border: 2px solid var(--ink);
 }
 
 .overlay-stat span {
   display: block;
   margin-bottom: 3px;
-  color: var(--ink-soft);
+  color: var(--muted);
   font-size: 9px;
   font-weight: 900;
 }
 
 .overlay-stat strong {
+  color: var(--text);
   font-size: 17px;
 }
 
@@ -464,7 +471,7 @@ button:focus-visible {
 
 .overlay-card__hint {
   margin: 13px 0 0;
-  color: #6c6a63;
+  color: #788da4;
   font-size: 10px;
   font-weight: 700;
   line-height: 1.5;
@@ -477,14 +484,14 @@ button:focus-visible {
   justify-content: center;
   gap: 8px;
   padding: 8px 18px;
-  color: var(--ink);
+  color: var(--text);
   font-size: 13px;
   font-weight: 900;
   line-height: 1;
   cursor: pointer;
-  background: var(--cream);
+  background: var(--panel-light);
   border: 3px solid var(--ink);
-  box-shadow: 4px 4px 0 var(--ink);
+  box-shadow: 4px 4px 0 #02060c;
   transition: translate 80ms steps(2, end), box-shadow 80ms steps(2, end), filter 80ms ease;
 }
 
@@ -494,29 +501,31 @@ button:focus-visible {
 
 .pixel-button:active:not(:disabled) {
   translate: 4px 4px;
-  box-shadow: 0 0 0 var(--ink);
+  box-shadow: 0 0 0 #02060c;
 }
 
 .pixel-button:disabled {
-  color: #6f7d87;
+  color: #60748a;
   cursor: not-allowed;
-  background: #cdd8dd;
-  box-shadow: 4px 4px 0 #52626e;
-  border-color: #52626e;
+  background: #0b1521;
+  box-shadow: 4px 4px 0 #03070d;
+  border-color: #23364b;
 }
 
 .pixel-button--primary {
   min-width: 170px;
+  color: #172331;
   background: var(--gold);
-  box-shadow: 4px 4px 0 var(--gold-dark), 4px 4px 0 3px var(--ink);
+  box-shadow: 4px 4px 0 var(--gold-dark), 4px 4px 0 3px #02060c;
 }
 
 .pixel-button--primary:active:not(:disabled) {
-  box-shadow: 0 0 0 var(--gold-dark), 0 0 0 3px var(--ink);
+  box-shadow: 0 0 0 var(--gold-dark), 0 0 0 3px #02060c;
 }
 
 .pixel-button--ghost {
-  background: #ffffff;
+  color: var(--text);
+  background: #16283b;
 }
 
 .control-bar {
@@ -537,12 +546,13 @@ button:focus-visible {
   min-height: 48px;
   justify-content: center;
   padding-inline: 14px;
+  color: #172331;
   background: var(--gold);
-  box-shadow: 4px 4px 0 var(--gold-dark), 4px 4px 0 3px var(--ink);
+  box-shadow: 4px 4px 0 var(--gold-dark), 4px 4px 0 3px #02060c;
 }
 
 .pixel-button--launch:active:not(:disabled) {
-  box-shadow: 0 0 0 var(--gold-dark), 0 0 0 3px var(--ink);
+  box-shadow: 0 0 0 var(--gold-dark), 0 0 0 3px #02060c;
 }
 
 .launch-icon {
@@ -553,22 +563,22 @@ button:focus-visible {
   color: #ffffff;
   font-size: 23px;
   line-height: 1;
-  background: var(--ink);
+  background: #0a1421;
 }
 
 kbd {
   padding: 4px 7px;
   color: var(--ink);
   font: 900 10px/1 "Courier New", monospace;
-  background: #fff9e8;
+  background: #f8e8b4;
   border: 2px solid var(--ink);
-  box-shadow: 2px 2px 0 var(--ink);
+  box-shadow: 2px 2px 0 #02060c;
 }
 
 .pixel-button--small {
   min-height: 48px;
   padding: 8px 13px;
-  background: var(--cream);
+  background: var(--panel-light);
 }
 
 .tips {
@@ -578,13 +588,13 @@ kbd {
   gap: 8px 20px;
   margin-top: 18px;
   padding: 10px 14px;
-  color: #143e35;
+  color: #c5d5e4;
   font-size: 11px;
   font-weight: 900;
   line-height: 1.5;
-  background: rgba(242, 255, 223, 0.82);
-  border: 2px solid rgba(23, 42, 58, 0.72);
-  box-shadow: 3px 3px 0 rgba(23, 42, 58, 0.18);
+  background: rgba(10, 24, 38, 0.9);
+  border: 2px solid rgba(86, 127, 163, 0.48);
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.38);
 }
 
 .tips span {
@@ -622,7 +632,7 @@ kbd {
     width: 38px;
     height: 38px;
     font-size: 22px;
-    box-shadow: 0 0 0 2px #ffffff, 3px 3px 0 2px rgba(23, 42, 58, 0.22);
+    box-shadow: 0 0 0 2px #afc4db, 3px 3px 0 2px rgba(0, 0, 0, 0.42);
   }
 
   .brand__kicker {
@@ -637,7 +647,7 @@ kbd {
     min-height: 34px;
     padding: 5px 8px;
     border-width: 2px;
-    box-shadow: 2px 2px 0 rgba(23, 42, 58, 0.3);
+    box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.48);
   }
 
   .icon-button__label {
@@ -654,7 +664,7 @@ kbd {
     min-height: 52px;
     padding: 7px 9px 6px;
     border-width: 2px;
-    box-shadow: 3px 3px 0 rgba(23, 42, 58, 0.22);
+    box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.42);
   }
 
   .hud-card--level {
@@ -691,7 +701,7 @@ kbd {
   .game-frame {
     padding: 4px;
     border-width: 3px;
-    box-shadow: 4px 5px 0 rgba(23, 42, 58, 0.26);
+    box-shadow: 4px 5px 0 rgba(0, 0, 0, 0.5);
   }
 
   .game-stage {
@@ -706,7 +716,7 @@ kbd {
     width: min(390px, 94%);
     padding: 12px 12px 11px;
     border-width: 3px;
-    box-shadow: 0 0 0 3px var(--paper-dark), 0 0 0 5px var(--ink), 5px 6px 0 5px rgba(15, 38, 59, 0.34);
+    box-shadow: 0 0 0 3px var(--paper-dark), 0 0 0 5px var(--ink), 5px 6px 0 5px rgba(0, 0, 0, 0.52);
   }
 
   .overlay-card h2 {
