@@ -11,6 +11,7 @@
     <title>黄金矿工 · 霓虹矿场</title>
     <link rel="stylesheet" href="./styles.css" />
     <link rel="stylesheet" href="./treasure.css" />
+    <link rel="stylesheet" href="./profile.css" />
   </head>
   <body data-mode="home">
     <div class="sky-decor" aria-hidden="true">
@@ -35,6 +36,10 @@
             <span aria-hidden="true">▣</span>
             <span class="icon-button__label">图鉴</span>
             <span class="treasure-count" id="treasureButtonCount">0/9</span>
+          </button>
+          <button class="icon-button" id="profileButton" type="button" aria-label="打开个人主页" aria-pressed="false">
+            <span aria-hidden="true">◉</span>
+            <span class="icon-button__label">档案</span>
           </button>
           <button class="icon-button" id="homeButton" type="button" aria-label="返回首页" hidden>
             <span aria-hidden="true">⌂</span>
@@ -465,6 +470,106 @@
         </footer>
       </section>
 
+      <section class="profile-screen" id="profileScreen" hidden aria-labelledby="profileTitle">
+        <header class="profile-toolbar">
+          <button class="profile-back-button" id="profileBackButton" type="button">
+            <span aria-hidden="true">←</span>
+            <span>返回</span>
+          </button>
+          <div class="profile-heading">
+            <p id="profileEyebrow">MINER STORYBOOK // LOCAL SAVE</p>
+            <h2 id="profileTitle">矿工档案</h2>
+          </div>
+          <span class="profile-save-pill"><i aria-hidden="true"></i> 本机存档</span>
+        </header>
+
+        <div class="profile-hero-card">
+          <div class="profile-identity">
+            <div class="profile-avatar" id="profileAvatar" data-avatar="miner" role="img" aria-label="当前头像：矿工帽">⛏</div>
+            <div class="profile-identity__copy">
+              <form class="profile-name-form" id="profileNicknameForm">
+                <label for="profileNicknameInput">矿工昵称</label>
+                <div class="profile-name-row">
+                  <input
+                    id="profileNicknameInput"
+                    name="nickname"
+                    type="text"
+                    maxlength="12"
+                    autocomplete="off"
+                    spellcheck="false"
+                    placeholder="输入昵称"
+                  />
+                  <button class="profile-save-button" type="submit">保存昵称</button>
+                </div>
+              </form>
+              <div class="profile-rank-row">
+                <span id="profileRankTitle">新矿工</span>
+                <strong id="profileRankLevel">LV.01</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="profile-picker">
+            <span class="profile-picker__label">切换矿工头像</span>
+            <div class="profile-avatar-picker" id="profileAvatarPicker" role="group" aria-label="选择头像"></div>
+          </div>
+        </div>
+
+        <div class="profile-progress-card">
+          <div class="profile-progress-card__copy">
+            <span>矿工等级进度</span>
+            <strong id="profileProgressText">距离下一等级还差 600 累计金币</strong>
+          </div>
+          <div class="profile-progress-track" aria-hidden="true"><span id="profileProgressBar"></span></div>
+        </div>
+
+        <section class="profile-section profile-stats-section">
+          <header class="profile-section__header">
+            <div>
+              <p>DATA OVERVIEW</p>
+              <h3>真实游戏记录</h3>
+            </div>
+            <span>自动同步</span>
+          </header>
+          <div class="profile-stats" id="profileStats"></div>
+          <p class="profile-summary" id="profileSummary"></p>
+        </section>
+
+        <section class="profile-section profile-badges-section">
+          <header class="profile-section__header">
+            <div>
+              <p>ACHIEVEMENT WALL</p>
+              <h3>矿场荣誉墙</h3>
+            </div>
+            <span>6 枚徽章</span>
+          </header>
+          <div class="profile-badges" id="profileBadges"></div>
+        </section>
+
+        <footer class="profile-footer-card">
+          <div>
+            <h3>关于本地档案</h3>
+            <p>昵称、头像、等级和成就统计只保存在当前浏览器，不会上传到服务器。</p>
+          </div>
+          <button class="profile-danger-button" id="profileResetButton" type="button">清空资料与统计</button>
+        </footer>
+
+        <div class="profile-save-hint" id="profileSaveHint" role="status" aria-live="polite"></div>
+        <p class="sr-only" id="profileLiveStatus" aria-live="polite"></p>
+
+        <div class="profile-dialog" id="profileResetDialog" hidden role="alertdialog" aria-modal="true" aria-labelledby="profileResetTitle">
+          <div class="profile-dialog__card">
+            <p>RESET LOCAL SAVE</p>
+            <h3 id="profileResetTitle">清空个人档案？</h3>
+            <p>昵称、头像、游戏统计和已解锁徽章都会恢复初始状态，此操作无法撤销。</p>
+            <div class="profile-dialog__actions">
+              <button class="profile-dialog-button" id="profileResetCancel" type="button">先保留</button>
+              <button class="profile-dialog-button profile-dialog-button--danger" id="profileResetConfirm" type="button">确认清空</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <p class="sr-only" id="liveStatus" aria-live="polite"></p>
     </main>
 
@@ -503,5 +608,6 @@
 
     <script src="./game.js" defer></script>
     <script src="./treasure.js" defer></script>
+    <script src="./profile.js" defer></script>
   </body>
 </html>
