@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta
+      name="description"
+      content="一款有蓝天白云的像素风黄金矿工小游戏：摆动钩爪、抓取黄金、限时挑战六个矿场关卡。"
+    />
+    <meta name="theme-color" content="#4aaef4" />
+    <title>黄金矿工 · Pixel Gold Rush</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="sky-decor" aria-hidden="true">
+      <div class="css-cloud css-cloud--one"></div>
+      <div class="css-cloud css-cloud--two"></div>
+      <div class="css-cloud css-cloud--three"></div>
+      <div class="css-cloud css-cloud--four"></div>
+    </div>
+
+    <main class="page-shell">
+      <header class="topbar">
+        <div class="brand" aria-label="黄金矿工 Pixel Gold Rush">
+          <span class="brand__pick" aria-hidden="true">⛏</span>
+          <div>
+            <p class="brand__kicker">PIXEL GOLD RUSH</p>
+            <h1>黄金矿工</h1>
+          </div>
+        </div>
+
+        <div class="topbar__actions">
+          <button class="icon-button" id="soundButton" type="button" aria-label="关闭音效" aria-pressed="true">
+            <span id="soundIcon" aria-hidden="true">♪</span>
+            <span class="icon-button__label" id="soundLabel">音效 开</span>
+          </button>
+          <button class="icon-button" id="helpButton" type="button" aria-label="查看玩法说明">
+            <span aria-hidden="true">?</span>
+            <span class="icon-button__label">玩法</span>
+          </button>
+        </div>
+      </header>
+
+      <section class="hud" aria-label="游戏状态">
+        <div class="hud-card hud-card--level">
+          <span class="hud-card__label">关卡</span>
+          <div class="hud-card__value"><strong id="levelValue">01</strong><span>/ 06</span></div>
+        </div>
+        <div class="hud-card hud-card--score" id="scoreCard">
+          <div class="hud-card__row">
+            <span class="hud-card__label">本关目标</span>
+            <span class="hud-card__sub"><strong id="levelScore">0</strong> / <span id="targetScore">280</span></span>
+          </div>
+          <div class="pixel-progress" aria-hidden="true"><span id="scoreProgress"></span></div>
+        </div>
+        <div class="hud-card hud-card--total">
+          <span class="hud-card__label">累计奖金</span>
+          <div class="hud-card__value"><strong id="totalScore">0</strong><span>金币</span></div>
+        </div>
+        <div class="hud-card hud-card--time" id="timeCard">
+          <div class="hud-card__row">
+            <span class="hud-card__label">剩余时间</span>
+            <strong class="hud-card__time" id="timeValue">00:55</strong>
+          </div>
+          <div class="pixel-progress pixel-progress--time" aria-hidden="true"><span id="timeProgress"></span></div>
+        </div>
+      </section>
+
+      <section class="game-frame" aria-label="黄金矿工游戏区域">
+        <div class="game-stage" id="gameStage">
+          <canvas
+            id="gameCanvas"
+            width="480"
+            height="270"
+            aria-label="像素风黄金矿工游戏画面。按空格键或点击画面放下钩爪。"
+          >
+            你的浏览器不支持 Canvas，请更换现代浏览器后重试。
+          </canvas>
+
+          <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+          <div class="overlay" id="overlay">
+            <section class="overlay-card" role="dialog" aria-modal="true" aria-labelledby="overlayTitle">
+              <p class="overlay-card__eyebrow" id="overlayEyebrow">PIXEL GOLD RUSH</p>
+              <h2 id="overlayTitle">黄金矿工</h2>
+              <p class="overlay-card__text" id="overlayText">
+                看准钩爪摆动的角度，一钩挖出闪亮黄金。限时内达到本关目标分数即可过关。
+              </p>
+              <div class="overlay-stats" id="overlayStats" hidden></div>
+              <div class="overlay-actions">
+                <button class="pixel-button pixel-button--primary" id="primaryButton" type="button">开始挖矿</button>
+                <button class="pixel-button pixel-button--ghost" id="secondaryButton" type="button" hidden>从头开始</button>
+              </div>
+              <p class="overlay-card__hint" id="overlayHint">空格 / 点击画面放钩 · P 暂停 · M 音效</p>
+            </section>
+          </div>
+        </div>
+
+        <div class="control-bar">
+          <button class="pixel-button pixel-button--launch" id="launchButton" type="button" disabled>
+            <span class="launch-icon" aria-hidden="true">⌄</span>
+            <span id="launchLabel">开始游戏后放钩</span>
+            <kbd>空格</kbd>
+          </button>
+          <div class="control-bar__secondary">
+            <button class="pixel-button pixel-button--small" id="pauseButton" type="button" disabled>
+              <span aria-hidden="true">Ⅱ</span>
+              <span id="pauseLabel">暂停</span>
+            </button>
+            <button class="pixel-button pixel-button--small" id="restartButton" type="button" disabled>
+              <span aria-hidden="true">↻</span>
+              <span>重开本关</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <footer class="tips" aria-label="玩法提示">
+        <span><i class="tip-dot tip-dot--gold"></i>金块越大，分数越高，回收也越慢</span>
+        <span><i class="tip-dot tip-dot--cyan"></i>钻石最值钱，重量却很轻</span>
+        <span><i class="tip-dot tip-dot--red"></i>抓炸药会获得奖金并触发震动</span>
+      </footer>
+
+      <p class="sr-only" id="liveStatus" aria-live="polite"></p>
+    </main>
+
+    <script src="./game.js" defer></script>
+  </body>
+</html>
