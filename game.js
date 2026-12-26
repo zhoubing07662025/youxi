@@ -119,6 +119,7 @@
   let toastTimeout = 0;
   let soundEnabled = true;
   let audioContext = null;
+  let resumeAfterTreasure = false;
   let runStats = { diamonds: 0, tnt: 0 };
   let runStatsAtLevelStart = { diamonds: 0, tnt: 0 };
 
@@ -747,6 +748,7 @@
     }
 
     dom.liveStatus.textContent = `获得 ${spec.name}，加 ${object.value} 金币。`;
+    document.dispatchEvent(new CustomEvent("goldminer:collect", { detail: { type: object.type } }));
   }
 
   function updateEffects(dt) {
@@ -1763,6 +1765,18 @@
 
   document.addEventListener("visibilitychange", () => {
     if (document.hidden && mode === "playing") pauseGame();
+  });
+
+  document.addEventListener("goldminer:treasure-open", () => {
+    if (mode === "playing") {
+      resumeAfterTreasure = true;
+      pauseGame();
+    }
+  });
+
+  document.addEventListener("goldminer:treasure-close", () => {
+    if (resumeAfterTreasure && mode === "paused") resumeGame();
+    resumeAfterTreasure = false;
   });
 
   updateSoundUi();
