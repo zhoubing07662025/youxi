@@ -19,6 +19,7 @@
 - 只用原生 `HTML + CSS + JavaScript`，不引入构建工具和第三方依赖。
 - 主页主视觉是 `index.html` 内的原创分层 SVG，使用渐变、阴影、模糊和 3D 透视；不依赖外部位图。
 - 游戏画面全部由 Canvas 2D 路径、渐变、描边、阴影和文字绘制，不依赖外部图片、字体或网络请求。
+- 宝藏图鉴独立放在 `treasure.js` 与 `treasure.css`，通过自定义事件和 `game.js` 解耦，便于后续合并其他功能分支。
 - Canvas 元素尺寸为 `960 × 540`，游戏逻辑坐标固定为 `480 × 270`。`RENDER_SCALE = canvas.width / W`，每帧通过 `setTransform(RENDER_SCALE, 0, 0, RENDER_SCALE, 0, 0)` 放大。
 - 主页和游戏页共用同一套 DOM，通过 `document.body.dataset.mode` 的 `home` / `game` 值切换整套 CSS 主题。
 - 音效由 Web Audio API 现场合成，不能因为浏览器不支持音频而中断游戏。
@@ -32,6 +33,8 @@
 | `index.html` | 3D 主页、内联 SVG 插画、游戏页面、HUD、Canvas、弹层和控制按钮 |
 | `styles.css` | 明亮 3D 动画主页、赛博朋克游戏主题、响应式布局、按钮状态和动画 |
 | `game.js` | 首页切换、游戏状态、关卡生成、物理、碰撞、计分、音效、Canvas 绘制和输入处理 |
+| `treasure.js` | 9 种宝藏数据、SVG 图标、发现进度、图鉴渲染、快捷键和 `localStorage` 持久化 |
+| `treasure.css` | 图鉴弹层、卡片、锁定态、主题适配、发现提示和移动端样式 |
 | `README.md` | 面向玩家与开发者的运行说明 |
 | `agent.md` | 项目协作说明、实现约定和验收清单 |
 
@@ -43,6 +46,16 @@
 - 首页点击顶部「玩法」也会定位并高亮三步说明。
 - 游戏页顶部 `#homeButton` 调用 `goHome()`：清空本轮状态、恢复第 1 关初始数据、切回 `home` 主题并返回首页。
 - 首页按 `空格` 或 `Enter` 且焦点不在按钮上时，会触发 `#homeStartButton`。
+
+## 宝藏图鉴
+
+- 图鉴入口有两个：顶部导航的 `#treasureButton` 和首页的 `#homeTreasureButton`；按 `T` 也可打开或关闭。
+- 图鉴包含固定 9 种物品，顺序与 `treasure.js` 的 `TREASURES` 一致。
+- `collectCaught()` 在成功结算后派发 `goldminer:collect`，`treasure.js` 监听并记录 `detail.type`。
+- 已发现 ID 以数组保存到 `localStorage` 的 `gold-miner-treasure-catalog-v1`；重复收集不会重复计数。
+- 未发现卡片只显示类型剪影、锁和未知档案，不显示名称、描述和数值。
+- 图鉴打开时派发 `goldminer:treasure-open`；若游戏正在进行，`game.js` 会暂停并记录 `resumeAfterTreasure`。关闭时派发 `goldminer:treasure-close` 并恢复计时。
+- 图鉴弹层跟随 `body[data-mode]`：从 3D 首页打开时是明亮玻璃卡片，从赛博游戏页打开时是霓虹终端卡片。
 
 ## 游戏架构
 
@@ -132,13 +145,14 @@ swing ──放钩──▶ extend ──碰到物体──▶ retract（带货�
 - Canvas `pointerdown` 和 `#launchButton` 都调用 `launchHook()`，不要复制玩法逻辑。
 - 页面隐藏时自动暂停，避免切到后台还消耗倒计时。
 - 手机宽度下首页改单栏，HUD 变成两行，游戏控制按钮在窄屏时上下排列。
+- 图鉴弹层使用 `100dvh` 限制高度，卡片网格内部滚动，页脚按钮固定；打开时给 `body` 添加 `treasure-open` 禁止背景滚动。
 
 ## 修改流程
 
 1. 先确认改动属于 3D 主页、赛博游戏 UI 还是 Canvas 绘制层。
 2. 调数值时优先改常量或 `LEVELS`，不要把数字散落到多个函数里。
 3. 新增交互时让按钮和键盘调用同一个动作函数。
-4. 改完执行 `node --check game.js`。
+4. 改完执行 `node --check game.js` 和 `node --check treasure.js`。
 5. 用本地静态服务器打开游戏，至少检查首页、进行中、暂停、过关和失败状态。
 6. 同时看桌面宽屏和约 `390px` 宽的手机视图。
 7. 最后检查是否同步更新 `README.md` 和本文件。
@@ -166,6 +180,10 @@ python3 -m http.server 8000
 - [ ] 重试本关会恢复进入本关前的累计奖金。
 - [ ] 首页、游戏中和弹层在 `390px` 宽度下没有横向溢出，按钮可点击。
 - [ ] 无外部网络依赖，断网时仍可完整游玩。
+- [ ] 图鉴在首页和游戏页都能打开，显示 9 张卡片和“已发现 X / 9”进度。
+- [ ] 未发现卡片不显示名称和描述；实际收集后对应卡片解锁并出现新发现提示。
+- [ ] 刷新页面后已发现记录仍从 `localStorage` 恢复，重复收集不会增加计数。
+- [ ] 游戏中打开图鉴会暂停倒计时，关闭后恢复；`T` 和 `Esc` 快捷键正常。
 
 ## 容易踩的坑
 
@@ -177,3 +195,5 @@ python3 -m http.server 8000
 - `retryLevel()` 必须先恢复 `totalScore` 和 `runStats`，再调用 `setupLevel()`。
 - 带货物回收时不要立刻把物体标记为 `collected`，要等钩尖回到锚点附近再结算。
 - 不要在渲染函数里修改游戏状态；`render()` 只负责画图，状态变化留在 `update()` 和动作函数中。
+- 图鉴是独立模块，不要直接在 `treasure.js` 中修改游戏计时或关卡状态；暂停/恢复统一通过 `goldminer:treasure-open` 与 `goldminer:treasure-close` 事件完成。
+- `treasure-grid` 必须保持 `align-content: start`、`grid-auto-rows: max-content` 和 `min-height: 0`，否则固定弹层高度会压缩并裁掉卡片底部信息。

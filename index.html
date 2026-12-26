@@ -10,6 +10,7 @@
     <meta name="theme-color" content="#55b8f4" />
     <title>黄金矿工 · 霓虹矿场</title>
     <link rel="stylesheet" href="./styles.css" />
+    <link rel="stylesheet" href="./treasure.css" />
   </head>
   <body data-mode="home">
     <div class="sky-decor" aria-hidden="true">
@@ -30,6 +31,11 @@
         </div>
 
         <div class="topbar__actions">
+          <button class="icon-button treasure-entry-button" id="treasureButton" type="button" aria-label="打开宝藏图鉴，已发现 0 / 9">
+            <span aria-hidden="true">▣</span>
+            <span class="icon-button__label">图鉴</span>
+            <span class="treasure-count" id="treasureButtonCount">0/9</span>
+          </button>
           <button class="icon-button" id="homeButton" type="button" aria-label="返回首页" hidden>
             <span aria-hidden="true">⌂</span>
             <span class="icon-button__label">首页</span>
@@ -60,6 +66,11 @@
                 <span>开始挖矿</span>
               </button>
               <button class="paint-button paint-button--ghost" id="homeLearnButton" type="button">先看怎么玩</button>
+              <button class="paint-button paint-button--ghost home-treasure-button" id="homeTreasureButton" type="button">
+                <span aria-hidden="true">▣</span>
+                <span>宝藏图鉴</span>
+                <b id="homeTreasureCount">0/9</b>
+              </button>
             </div>
 
             <div class="home-meta" aria-label="游戏特点">
@@ -457,6 +468,40 @@
       <p class="sr-only" id="liveStatus" aria-live="polite"></p>
     </main>
 
+    <div class="treasure-modal" id="treasureModal" hidden>
+      <button class="treasure-backdrop" type="button" tabindex="-1" aria-label="关闭宝藏图鉴" data-treasure-close></button>
+      <section class="treasure-panel" role="dialog" aria-modal="true" aria-labelledby="treasureTitle" aria-describedby="treasureSubtitle">
+        <header class="treasure-panel__header">
+          <div>
+            <p class="treasure-panel__eyebrow">COLLECTION ARCHIVE // 09 TREASURES</p>
+            <h2 id="treasureTitle">宝藏图鉴</h2>
+            <p class="treasure-panel__subtitle" id="treasureSubtitle">每一次成功回收，都会把新的宝藏永久记进图鉴。</p>
+          </div>
+          <button class="treasure-close" id="treasureCloseButton" type="button" aria-label="关闭宝藏图鉴">×</button>
+        </header>
+
+        <div class="treasure-progress" aria-label="图鉴发现进度">
+          <div class="treasure-progress__copy">
+            <span>探索进度</span>
+            <strong id="treasureProgressText">已发现 0 / 9</strong>
+          </div>
+          <div class="treasure-progress__track" aria-hidden="true">
+            <span id="treasureProgressFill"></span>
+          </div>
+        </div>
+
+        <div class="treasure-grid" id="treasureGrid"></div>
+
+        <footer class="treasure-panel__footer">
+          <p id="treasureHint">提示：按 <kbd>T</kbd> 可以随时打开或关闭图鉴。</p>
+          <button class="paint-button treasure-done-button" id="treasureDoneButton" type="button">返回矿场</button>
+        </footer>
+      </section>
+    </div>
+
+    <div class="treasure-unlock-toast" id="treasureUnlockToast" role="status" aria-live="polite"></div>
+
     <script src="./game.js" defer></script>
+    <script src="./treasure.js" defer></script>
   </body>
 </html>
